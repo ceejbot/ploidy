@@ -3,7 +3,7 @@ name = "ploidy-pointer-derive"
 description = "Derive macros for Ploidy JSON Pointers"
 readme = "README.md"
 keywords = ["json-pointer", "derive", "proc-macro", "macro"]
-rust-version = "1.86"
+rust-version = "1.89"
 version.workspace = true
 license.workspace = true
 edition.workspace = true
@@ -17,7 +17,7 @@ heck = "0.5"
 itertools = "0.15"
 proc-macro2 = "1"
 quote = "1"
-syn = "2"
+syn = "3"
 thiserror = "2"
 
 [features]

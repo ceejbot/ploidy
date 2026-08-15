@@ -56,9 +56,6 @@ cargo install --locked ploidy
 
 Ploidy's minimum supported Rust version (MSRV) is **Rust 1.89.0**. This applies when installing from source, or when depending on one of the Ploidy packages as a library. We may increase the MSRV in minor releases.
 
-> [!NOTE]
-> Generated Rust code has [a different MSRV](#minimum-rust-version-for-generated-code).
-
 ## Generating Rust code
 
 To generate a Rust crate from your OpenAPI spec, run:
@@ -107,7 +104,7 @@ date-time-format = "unix-seconds"
 
 ### Minimum Rust version for generated code
 
-The MSRV for the generated crate is **Rust 1.86.0**.
+The MSRV for the generated crate is **Rust 1.89.0**, the same as [`ploidy-util`](https://docs.rs/ploidy-util).
 
 ## How it works
 

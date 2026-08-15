@@ -117,26 +117,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rust:
-          - "1.86.0"
-          - "1.89.0"
         features:
           - all
           - none
-        include:
-          - rust: "1.86.0"
-            packages:
-              - ploidy-pointer
-              - ploidy-pointer-derive
-              - ploidy-util
-          - rust: "1.89.0"
-            packages:
-              - ploidy
-              - ploidy-codegen-rust
-              - ploidy-core
     env:
+      RUSTUP_TOOLCHAIN: "1.89.0"
       CARGO_FLAGS: >-
-        ${{ format('--package {0}', join(matrix.packages, ' --package ')) }}
+        --workspace
         ${{ matrix.features == 'all' && '--all-features' || '' }}
         ${{ matrix.features == 'none' && '--no-default-features' || '' }}
     steps:
@@ -165,29 +152,19 @@ jobs:
 
       - uses: mozilla-actions/sccache-action@9e7fa8a12102821edf02ca5dbea1acd0f89a2696 # v0.0.10
 
-      - name: Prepare build cache key
-        shell: bash
-        env:
-          MATRIX_PACKAGES: ${{ toJSON(matrix.packages) }}
-        run: |
-          echo "$MATRIX_PACKAGES" > "$GITHUB_WORKSPACE/build-cache-key"
-
       - name: Restore build cache
         uses: actions/cache/restore@v5
         id: restore-sccache
         with:
           path: ${{ env.SCCACHE_DIR }}
-          # In `hashFiles`, paths starting with `/` refer to the workspace root,
-          # not the filesystem root.
-          key: sccache-${{ matrix.rust }}-${{ matrix.features }}-${{ hashFiles('**/Cargo.lock', '/build-cache-key') }}
+          key: sccache-msrv-${{ env.RUSTUP_TOOLCHAIN }}-${{ matrix.features }}-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
-            sccache-${{ matrix.rust }}-${{ matrix.features }}-
-            sccache-${{ matrix.rust }}-
+            sccache-msrv-${{ env.RUSTUP_TOOLCHAIN }}-${{ matrix.features }}-
+            sccache-msrv-${{ env.RUSTUP_TOOLCHAIN }}-
 
       - name: Build all tests
         shell: bash
         env:
-          RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
           RUSTC_WRAPPER: sccache
         run: |
           cargo test $CARGO_FLAGS --no-run
@@ -202,7 +179,6 @@ jobs:
       - name: Run tests
         shell: bash
         env:
-          RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
           RUSTC_WRAPPER: sccache
           SCCACHE_LOCAL_RW_MODE: READ_ONLY
         run: |
