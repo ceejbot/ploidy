@@ -1,13 +1,17 @@
 [package]
-name = "ploidy-core"
-description = "IR and type graph for the Ploidy OpenAPI compiler"
+name = "ceej-ploidy-core"
+description = "Soft fork of ploidy: IR and type graph for the Ploidy OpenAPI compiler"
 readme = "README.md"
 keywords = ["openapi", "codegen", "compiler", "ir", "schema"]
 version.workspace = true
 license.workspace = true
 edition.workspace = true
 repository.workspace = true
+homepage.workspace = true
 rust-version.workspace = true
+
+[lib]
+name = "ploidy_core"
 
 [dependencies]
 atomic_refcell = "0.1"

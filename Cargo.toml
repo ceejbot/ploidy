@@ -17,7 +17,8 @@ resolver = "3"
 version = "0.16.0"
 license = "Apache-2.0"
 edition = "2024"
-repository = "https://github.com/linabutler/ploidy"
+repository = "https://github.com/ceejbot/ploidy"
+homepage = "https://github.com/linabutler/ploidy"
 keywords = ["openapi", "codegen", "compiler"]
 rust-version = "1.89"
 
@@ -28,10 +29,10 @@ opentelemetry = { version = "0.32", default-features = false, features = [
     "trace",
 ] }
 opentelemetry-http = { version = "0.32", default-features = false }
-ploidy-codegen-rust = { path = "ploidy-codegen-rust", version = "0.16.0" }
-ploidy-core = { path = "ploidy-core", version = "0.16.0" }
-ploidy-pointer = { path = "ploidy-pointer", version = "0.16.0" }
-ploidy-pointer-derive = { path = "ploidy-pointer-derive", version = "0.16.0" }
+ploidy-codegen-rust = { package = "ceej-ploidy-codegen-rust", path = "ploidy-codegen-rust", version = "0.16.0" }
+ploidy-core = { package = "ceej-ploidy-core", path = "ploidy-core", version = "0.16.0" }
+ploidy-pointer = { package = "ceej-ploidy-pointer", path = "ploidy-pointer", version = "0.16.0" }
+ploidy-pointer-derive = { package = "ceej-ploidy-pointer-derive", path = "ploidy-pointer-derive", version = "0.16.0" }
 pretty_assertions = "1"
 ref-cast = "1"
 rustc-hash = "2"

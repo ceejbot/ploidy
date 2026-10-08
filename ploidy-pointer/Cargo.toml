@@ -1,6 +1,6 @@
 [package]
-name = "ploidy-pointer"
-description = "JSON Pointers for strongly-typed data structures"
+name = "ceej-ploidy-pointer"
+description = "Soft fork of ploidy: JSON Pointers for strongly-typed data structures"
 readme = "README.md"
 keywords = ["json-pointer", "json-schema", "rfc6901", "json", "pointer"]
 rust-version = "1.89"
@@ -8,6 +8,10 @@ version.workspace = true
 license.workspace = true
 edition.workspace = true
 repository.workspace = true
+homepage.workspace = true
+
+[lib]
+name = "ploidy_pointer"
 
 [dependencies]
 indexmap = { version = "2", optional = true }

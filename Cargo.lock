@@ -187,6 +187,130 @@ dependencies = [
 ]
 
 [[package]]
+name = "ceej-ploidy"
+version = "0.16.0"
+dependencies = [
+ "ceej-ploidy-codegen-rust",
+ "ceej-ploidy-core",
+ "clap",
+ "indoc",
+ "itertools",
+ "miette",
+ "mimalloc",
+ "semver",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "ceej-ploidy-codegen-rust"
+version = "0.16.0"
+dependencies = [
+ "ceej-ploidy-core",
+ "indoc",
+ "itertools",
+ "miette",
+ "pretty_assertions",
+ "prettyplease",
+ "proc-macro2",
+ "quote",
+ "rustc-hash",
+ "semver",
+ "serde",
+ "syn 3.0.3",
+ "textwrap",
+ "thiserror",
+ "toml_edit",
+ "unicode-ident",
+]
+
+[[package]]
+name = "ceej-ploidy-core"
+version = "0.16.0"
+dependencies = [
+ "atomic_refcell",
+ "bumpalo",
+ "ceej-ploidy-pointer",
+ "either",
+ "fixedbitset",
+ "form_urlencoded",
+ "icu_normalizer",
+ "indexmap",
+ "indoc",
+ "itertools",
+ "miette",
+ "percent-encoding",
+ "petgraph",
+ "pretty_assertions",
+ "prettyplease",
+ "proc-macro2",
+ "quote",
+ "ref-cast",
+ "rustc-hash",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "syn 3.0.3",
+ "thiserror",
+ "unicase",
+ "winnow",
+]
+
+[[package]]
+name = "ceej-ploidy-pointer"
+version = "0.16.0"
+dependencies = [
+ "ceej-ploidy-pointer-derive",
+ "chrono",
+ "indexmap",
+ "ref-cast",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "strsim",
+ "thiserror",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "ceej-ploidy-pointer-derive"
+version = "0.16.0"
+dependencies = [
+ "heck",
+ "itertools",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.3",
+ "thiserror",
+]
+
+[[package]]
+name = "ceej-ploidy-util"
+version = "0.16.0"
+dependencies = [
+ "base64 0.23.1",
+ "ceej-ploidy-pointer",
+ "chrono",
+ "http",
+ "itertools",
+ "opentelemetry",
+ "opentelemetry-http",
+ "percent-encoding",
+ "reqwest",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "serde_path_to_error",
+ "thiserror",
+ "tracing",
+ "tracing-opentelemetry",
+ "url",
+ "uuid",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1047,130 +1171,6 @@ name = "pin-project-lite"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
-
-[[package]]
-name = "ploidy"
-version = "0.16.0"
-dependencies = [
- "clap",
- "indoc",
- "itertools",
- "miette",
- "mimalloc",
- "ploidy-codegen-rust",
- "ploidy-core",
- "semver",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "ploidy-codegen-rust"
-version = "0.16.0"
-dependencies = [
- "indoc",
- "itertools",
- "miette",
- "ploidy-core",
- "pretty_assertions",
- "prettyplease",
- "proc-macro2",
- "quote",
- "rustc-hash",
- "semver",
- "serde",
- "syn 3.0.3",
- "textwrap",
- "thiserror",
- "toml_edit",
- "unicode-ident",
-]
-
-[[package]]
-name = "ploidy-core"
-version = "0.16.0"
-dependencies = [
- "atomic_refcell",
- "bumpalo",
- "either",
- "fixedbitset",
- "form_urlencoded",
- "icu_normalizer",
- "indexmap",
- "indoc",
- "itertools",
- "miette",
- "percent-encoding",
- "petgraph",
- "ploidy-pointer",
- "pretty_assertions",
- "prettyplease",
- "proc-macro2",
- "quote",
- "ref-cast",
- "rustc-hash",
- "serde",
- "serde-saphyr",
- "serde_json",
- "syn 3.0.3",
- "thiserror",
- "unicase",
- "winnow",
-]
-
-[[package]]
-name = "ploidy-pointer"
-version = "0.16.0"
-dependencies = [
- "chrono",
- "indexmap",
- "ploidy-pointer-derive",
- "ref-cast",
- "serde",
- "serde_bytes",
- "serde_json",
- "strsim",
- "thiserror",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "ploidy-pointer-derive"
-version = "0.16.0"
-dependencies = [
- "heck",
- "itertools",
- "proc-macro2",
- "quote",
- "syn 3.0.3",
- "thiserror",
-]
-
-[[package]]
-name = "ploidy-util"
-version = "0.16.0"
-dependencies = [
- "base64 0.23.1",
- "chrono",
- "http",
- "itertools",
- "opentelemetry",
- "opentelemetry-http",
- "percent-encoding",
- "ploidy-pointer",
- "reqwest",
- "serde",
- "serde_bytes",
- "serde_json",
- "serde_path_to_error",
- "thiserror",
- "tracing",
- "tracing-opentelemetry",
- "url",
- "uuid",
-]
 
 [[package]]
 name = "potential_utf"

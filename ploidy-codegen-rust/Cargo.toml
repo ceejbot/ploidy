@@ -1,13 +1,17 @@
 [package]
-name = "ploidy-codegen-rust"
-description = "Rust codegen for the Ploidy OpenAPI compiler"
+name = "ceej-ploidy-codegen-rust"
+description = "Soft fork of ploidy: Rust codegen for the Ploidy OpenAPI compiler"
 readme = "README.md"
 keywords = ["openapi", "rust", "codegen", "compiler"]
 version.workspace = true
 license.workspace = true
 edition.workspace = true
 repository.workspace = true
+homepage.workspace = true
 rust-version.workspace = true
+
+[lib]
+name = "ploidy_codegen_rust"
 
 [dependencies]
 itertools = "0.15"

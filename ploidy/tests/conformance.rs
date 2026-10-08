@@ -6,7 +6,7 @@
 //! generated crate's full dependency tree (reqwest, tokio, …). Run them with:
 //!
 //! ```sh
-//! cargo test -p ploidy --test conformance -- --ignored
+//! cargo test -p ceej-ploidy --test conformance -- --ignored
 //! ```
 //!
 //! The checked-in golden client (`conformance/petstore-v3-client/`) is the
@@ -42,7 +42,7 @@ fn test_petstore_v3_generates_and_compiles() {
     let manifest = out.path().join("Cargo.toml");
     let mut contents = fs::read_to_string(&manifest).unwrap();
     contents.push_str(&format!(
-        "\n[patch.crates-io]\nploidy-util = {{ path = \"{}\" }}\n",
+        "\n[patch.crates-io]\nceej-ploidy-util = {{ path = \"{}\" }}\n",
         ploidy_util.display(),
     ));
     fs::write(&manifest, contents).unwrap();

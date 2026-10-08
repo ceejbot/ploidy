@@ -9,8 +9,8 @@ judgment call about impact, not a roadmap.
 Reproduce with `just conformance-full`, or by hand:
 
 ```sh
-cargo run -p ploidy -- generate rust conformance/specs/petstore-v3.json  -o /tmp/pv3
-cargo run -p ploidy -- generate rust conformance/specs/petstore-v31.json -o /tmp/pv31
+cargo run -p ceej-ploidy -- generate rust conformance/specs/petstore-v3.json  -o /tmp/pv3
+cargo run -p ceej-ploidy -- generate rust conformance/specs/petstore-v31.json -o /tmp/pv31
 ```
 
 ## Per-spec outcome

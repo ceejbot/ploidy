@@ -1,13 +1,18 @@
 [package]
-name = "ploidy"
-description = "An OpenAPI compiler for large and complex specs"
+name = "ceej-ploidy"
+description = "Soft fork of ploidy: An OpenAPI compiler for large and complex specs"
 readme = "README.md"
 version.workspace = true
 license.workspace = true
 edition.workspace = true
 repository.workspace = true
+homepage.workspace = true
 keywords.workspace = true
 rust-version.workspace = true
+
+[[bin]]
+name = "ploidy"
+path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4", features = ["cargo", "derive"] }
@@ -27,9 +32,11 @@ mimalloc = ["dep:mimalloc"]
 indoc = { workspace = true }
 tempfile = "3"
 
+# Fork releases are tagged `ceej-v*` and the archives are named after the
+# `ploidy` binary, not the `ceej-ploidy` package.
 [package.metadata.binstall]
-pkg-url = "{ repo }/releases/download/v{ version }/{ name }-v{ version }-{ target }{ archive-suffix }"
-bin-dir = "{ name }-v{ version }-{ target }/{ bin }{ binary-ext }"
+pkg-url = "{ repo }/releases/download/ceej-v{ version }/{ bin }-ceej-v{ version }-{ target }{ archive-suffix }"
+bin-dir = "{ bin }-ceej-v{ version }-{ target }/{ bin }{ binary-ext }"
 pkg-fmt = "zip"
 
 [package.metadata.binstall.overrides.aarch64-unknown-linux-gnu]

@@ -1,6 +1,6 @@
 [package]
-name = "ploidy-pointer-derive"
-description = "Derive macros for Ploidy JSON Pointers"
+name = "ceej-ploidy-pointer-derive"
+description = "Soft fork of ploidy: Derive macros for Ploidy JSON Pointers"
 readme = "README.md"
 keywords = ["json-pointer", "derive", "proc-macro", "macro"]
 rust-version = "1.89"
@@ -8,8 +8,10 @@ version.workspace = true
 license.workspace = true
 edition.workspace = true
 repository.workspace = true
+homepage.workspace = true
 
 [lib]
+name = "ploidy_pointer_derive"
 proc-macro = true
 
 [dependencies]

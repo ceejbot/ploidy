@@ -7,8 +7,9 @@ edition = "2024"
 # The `path` key points at this fork's in-tree runtime so the golden client
 # compiles against the same `ploidy-util` that generated it (this branch carries
 # unreleased runtime changes). Ploidy's manifest merger preserves `path` across
-# regeneration, so `just conformance` keeps it.
-ploidy-util = { version = "0.16.0", path = "../../ploidy-util" }
+# regeneration, so `just conformance` keeps it. The `package` key is the name
+# this fork publishes the runtime under; codegen emits it.
+ploidy-util = { version = "0.16.0", path = "../../ploidy-util" , package = "ceej-ploidy-util" }
 
 [features]
 trace-context = ["tracing", "ploidy-util/trace-context"]

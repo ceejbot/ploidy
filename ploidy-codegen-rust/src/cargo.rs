@@ -17,6 +17,12 @@ use super::{config::CodegenConfig, graph::CodegenGraph, naming::AsFeatureName};
 
 const PLOIDY_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// The crates.io package that generated crates depend on as `ploidy-util`.
+///
+/// This fork publishes the runtime crate under its own name. Retiring the
+/// fork means deleting this constant and emitting a plain version pin again.
+const PLOIDY_UTIL_PACKAGE: &str = "ceej-ploidy-util";
+
 #[derive(Clone, Debug)]
 pub struct CodegenCargoManifest<'a> {
     graph: &'a CodegenGraph<'a>,
@@ -112,10 +118,15 @@ impl<'a> CodegenCargoManifest<'a> {
             // Ploidy generates Rust 2024-compatible code.
             edition: Some(RustEdition::E2024),
             dependencies: Some(BTreeMap::from_iter([
-                // `ploidy-util` is our only runtime dependency.
+                // `ploidy-util` is our only runtime dependency. The `package` key
+                // points it at this fork's published crate.
                 (
                     "ploidy-util".to_owned(),
-                    Dependency::Simple(PLOIDY_VERSION.parse().unwrap()),
+                    Dependency::Detailed(DependencyDetail {
+                        version: PLOIDY_VERSION.parse().unwrap(),
+                        path: None,
+                        package: Some(PLOIDY_UTIL_PACKAGE.to_owned()),
+                    }),
                 ),
             ])),
             features: Some(features),
@@ -396,6 +407,9 @@ impl Dependency {
                 if let Some(path) = detail.path {
                     table.insert("path", value(path));
                 }
+                if let Some(package) = detail.package {
+                    table.insert("package", value(package));
+                }
             }
         }
     }
@@ -405,6 +419,7 @@ impl Dependency {
 pub struct DependencyDetail {
     pub version: Version,
     pub path: Option<String>,
+    pub package: Option<String>,
 }
 
 /// A set of feature dependencies to merge into a `[features]` entry.
@@ -561,6 +576,7 @@ mod tests {
             Dependency::Detailed(DependencyDetail {
                 version: Version::new(0, 10, 0),
                 path: Some("../ploidy-util".to_owned()),
+                package: None,
             }),
         );
         let manifest = CargoManifest::new("pkg", Version::new(1, 0, 0)).apply(CargoManifestDiff {
@@ -619,7 +635,7 @@ mod tests {
 
                 [dependencies]
                 serde = "1.0.0"
-                ploidy-util = "{PLOIDY_VERSION}"
+                ploidy-util = {{ version = "{PLOIDY_VERSION}", package = "{PLOIDY_UTIL_PACKAGE}" }}
 
                 [features]
                 trace-context = ["tracing", "ploidy-util/trace-context"]
