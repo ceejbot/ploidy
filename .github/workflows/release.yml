@@ -3,7 +3,7 @@ name: Create a release
 on:
   push:
     tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "ceej-v[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
     inputs:
       publish:
@@ -113,8 +113,10 @@ jobs:
           mv "./target/$TARGET/release/$BINARY" "./archive/$BINARY-$GITHUB_REF_NAME-$TARGET/$BINARY"
           tar -c --format pax -C ./archive . | gzip -n > ./archive.tgz
 
+      # Signing needs upstream's Apple certificate secrets, which this fork
+      # doesn't have; fork releases ship unsigned macOS binaries.
       - name: Extract Mac app signing certificate
-        if: ${{ matrix.platform.os == 'macos' }}
+        if: ${{ matrix.platform.os == 'macos' && github.repository == 'linabutler/ploidy' }}
         shell: bash
         env:
           DEVELOPER_ID_APP_CERT: ${{ secrets.DEVELOPER_ID_APP_CERT }}
@@ -122,7 +124,7 @@ jobs:
           echo "$DEVELOPER_ID_APP_CERT" | base64 -d > ./cert.p12
 
       - name: Sign macOS binary
-        if: ${{ matrix.platform.os == 'macos' }}
+        if: ${{ matrix.platform.os == 'macos' && github.repository == 'linabutler/ploidy' }}
         uses: indygreg/apple-code-sign-action@44d0985b7f4363198e80b6fea63ac3e9dd3e9957 # v1.1
         with:
           sign: true

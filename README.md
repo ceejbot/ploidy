@@ -1,11 +1,27 @@
 # Ploidy
 
-[<img src="https://img.shields.io/crates/v/ploidy?style=for-the-badge&logo=rust" alt="crates.io" height="24">](https://crates.io/crates/ploidy)
-[<img src="https://img.shields.io/github/actions/workflow/status/linabutler/ploidy/test.yml?style=for-the-badge&logo=github" alt="Build status" height="24">](https://github.com/linabutler/ploidy/actions?query=branch%3Amain)
-[<img src="https://img.shields.io/docsrs/ploidy-codegen-rust/latest?style=for-the-badge&label=codegen-rust&logo=docs.rs" alt="ploidy-codegen-rust Documentation" height="24">](https://docs.rs/ploidy-codegen-rust)
-[<img src="https://img.shields.io/docsrs/ploidy-core/latest?style=for-the-badge&label=core&logo=docs.rs" alt="ploidy-core Documentation" height="24">](https://docs.rs/ploidy-core)
-[<img src="https://img.shields.io/docsrs/ploidy-pointer/latest?style=for-the-badge&label=pointer&logo=docs.rs" alt="ploidy-pointer Documentation" height="24">](https://docs.rs/ploidy-pointer)
-[<img src="https://img.shields.io/docsrs/ploidy-util/latest?style=for-the-badge&label=util&logo=docs.rs" alt="ploidy-util Documentation" height="24">](https://docs.rs/ploidy-util)
+[<img src="https://img.shields.io/crates/v/ceej-ploidy?style=for-the-badge&logo=rust" alt="crates.io" height="24">](https://crates.io/crates/ceej-ploidy)
+[<img src="https://img.shields.io/github/actions/workflow/status/ceejbot/ploidy/test.yml?style=for-the-badge&logo=github" alt="Build status" height="24">](https://github.com/ceejbot/ploidy/actions?query=branch%3Alatest)
+[<img src="https://img.shields.io/docsrs/ceej-ploidy-codegen-rust/latest?style=for-the-badge&label=codegen-rust&logo=docs.rs" alt="ceej-ploidy-codegen-rust Documentation" height="24">](https://docs.rs/ceej-ploidy-codegen-rust)
+[<img src="https://img.shields.io/docsrs/ceej-ploidy-core/latest?style=for-the-badge&label=core&logo=docs.rs" alt="ceej-ploidy-core Documentation" height="24">](https://docs.rs/ceej-ploidy-core)
+[<img src="https://img.shields.io/docsrs/ceej-ploidy-pointer/latest?style=for-the-badge&label=pointer&logo=docs.rs" alt="ceej-ploidy-pointer Documentation" height="24">](https://docs.rs/ceej-ploidy-pointer)
+[<img src="https://img.shields.io/docsrs/ceej-ploidy-util/latest?style=for-the-badge&label=util&logo=docs.rs" alt="ceej-ploidy-util Documentation" height="24">](https://docs.rs/ceej-ploidy-util)
+
+> [!IMPORTANT]
+> **This is a soft fork of [linabutler/ploidy](https://github.com/linabutler/ploidy).** It exists so that features waiting in upstream pull requests can ship on crates.io now. It tracks upstream `main` closely and is meant to be retired once upstream catches up.
+>
+> The crates are published under a `ceej-` prefix; the code inside is unchanged, so `ploidy_util::…` paths and generated clients look exactly like upstream's.
+>
+> | Upstream crate | This fork publishes |
+> |---|---|
+> | `ploidy` (the `ploidy` binary) | `ceej-ploidy` (still installs as `ploidy`) |
+> | `ploidy-util` | `ceej-ploidy-util` |
+> | `ploidy-core` | `ceej-ploidy-core` |
+> | `ploidy-codegen-rust` | `ceej-ploidy-codegen-rust` |
+> | `ploidy-pointer` | `ceej-ploidy-pointer` |
+> | `ploidy-pointer-derive` | `ceej-ploidy-pointer-derive` |
+>
+> Generated crates depend on the fork's runtime automatically: their manifest reads `ploidy-util = { version = "…", package = "ceej-ploidy-util" }`, so the generated code still says `ploidy_util`. **To retire the fork,** install upstream `ploidy`, delete the `package = "ceej-ploidy-util"` key from that line by hand, and regenerate. Ploidy's manifest merger only adds or updates the keys it emits, so regeneration alone would leave the key in place. Nothing else changes. On the fork side, retirement is reverting the two `ceej-ploidy` commits at the tip of `latest`.
 
 Ploidy is an OpenAPI compiler for Rust, built especially for large and complex specs that use inheritance, composition, polymorphism, and inline schemas.
 
@@ -37,17 +53,19 @@ Ploidy thinks of generated code as source code that you can read, review, and de
 
 ## Getting started
 
-[Download a pre-built binary of Ploidy for your platform](https://github.com/linabutler/ploidy/releases/latest), or install Ploidy via [cargo-binstall](https://github.com/cargo-bins/cargo-binstall):
+[Download a pre-built binary of Ploidy for your platform](https://github.com/ceejbot/ploidy/releases/latest), or install Ploidy via [cargo-binstall](https://github.com/cargo-bins/cargo-binstall):
 
 ```sh
-cargo binstall ploidy
+cargo binstall ceej-ploidy
 ```
 
 Or, to install from source:
 
 ```sh
-cargo install --locked ploidy
+cargo install --locked ceej-ploidy
 ```
+
+Either way, the installed binary is named `ploidy`.
 
 > [!TIP]
 > The `-linux-musl` binaries are statically linked with [musl](https://www.musl-libc.org/intro.html), and are a good choice for running Ploidy on CI platforms like GitHub Actions.
@@ -70,7 +88,7 @@ This creates a `my-api-client` library crate with:
 * A `types` module with type definitions for each schema in your spec.
 * A `client` module with async methods for every operation in your spec.
 
-The crate's only required dependency is [ploidy-util](https://docs.rs/ploidy-util), which re-exports Serde, Reqwest, and other runtime dependencies.
+The crate's only required dependency is [ploidy-util](https://docs.rs/ceej-ploidy-util) (published by this fork as `ceej-ploidy-util`), which re-exports Serde, Reqwest, and other runtime dependencies.
 
 ### Options
 
@@ -87,7 +105,7 @@ Ploidy reads additional options from `[package.metadata.ploidy]` in the generate
 
 | Key | Values | Default | Description |
 |-----|--------|---------|-------------|
-| `date-time-format` | `rfc3339`, [`unix-seconds`](https://docs.rs/ploidy-util/latest/ploidy_util/date_time/struct.UnixSeconds.html), [`unix-milliseconds`](https://docs.rs/ploidy-util/latest/ploidy_util/date_time/struct.UnixMilliseconds.html), [`unix-microseconds`](https://docs.rs/ploidy-util/latest/ploidy_util/date_time/struct.UnixMicroseconds.html), [`unix-nanoseconds`](https://docs.rs/ploidy-util/latest/ploidy_util/date_time/struct.UnixNanoseconds.html) | `rfc3339` | How `date-time` types are represented |
+| `date-time-format` | `rfc3339`, [`unix-seconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixSeconds.html), [`unix-milliseconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixMilliseconds.html), [`unix-microseconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixMicroseconds.html), [`unix-nanoseconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixNanoseconds.html) | `rfc3339` | How `date-time` types are represented |
 
 For example:
 
@@ -104,7 +122,7 @@ date-time-format = "unix-seconds"
 
 ### Minimum Rust version for generated code
 
-The MSRV for the generated crate is **Rust 1.89.0**, the same as [`ploidy-util`](https://docs.rs/ploidy-util).
+The MSRV for the generated crate is **Rust 1.89.0**, the same as [`ploidy-util`](https://docs.rs/ceej-ploidy-util).
 
 ## How it works
 
@@ -196,7 +214,7 @@ impl From<BankAccount> for PaymentMethod {
 ```
 
 > [!NOTE]
-> `JsonPointee` and `JsonPointerTarget` are [ploidy-pointer](https://crates.io/crates/ploidy-pointer) traits that make the generated types navigable with JSON Pointer.
+> `JsonPointee` and `JsonPointerTarget` are [ploidy-pointer](https://crates.io/crates/ceej-ploidy-pointer) traits that make the generated types navigable with JSON Pointer.
 
 For `allOf`:
 

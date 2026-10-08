@@ -10,6 +10,9 @@ on:
 jobs:
   notarize:
     name: Notarize macOS binaries
+    # Notarization needs upstream's App Store Connect secrets, which this
+    # fork doesn't have.
+    if: ${{ github.repository == 'linabutler/ploidy' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:

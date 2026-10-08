@@ -28,7 +28,8 @@ jobs:
   tag:
     name: Tag release
     runs-on: ubuntu-latest
-    if: ${{ github.ref == 'refs/heads/main' }}
+    # This fork releases from `latest`; upstream releases from `main`.
+    if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/latest' }}
     steps:
       - name: Check out repo
         uses: actions/checkout@v7
@@ -59,17 +60,19 @@ jobs:
       - name: Regenerate Cargo lockfile
         run: cargo generate-lockfile
 
+      # Fork tags carry a `ceej-` prefix so they never collide with upstream's
+      # `v*` tags when fetching both remotes.
       - name: Commit and tag
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Cargo.toml Cargo.lock
-          git commit -m "chore(release): v${NEW_PLOIDY_VERSION}"
-          git tag "v${NEW_PLOIDY_VERSION}"
+          git commit -m "chore(release): ceej-v${NEW_PLOIDY_VERSION}"
+          git tag "ceej-v${NEW_PLOIDY_VERSION}"
 
       - name: Verify release
         run: cargo package --workspace --locked
 
       - name: Push commit and tag
         run: |
-          git push --atomic origin "$GITHUB_REF_NAME" "v${NEW_PLOIDY_VERSION}"
+          git push --atomic origin "$GITHUB_REF_NAME" "ceej-v${NEW_PLOIDY_VERSION}"
