@@ -124,10 +124,14 @@ jobs:
         features:
           - all
           - none
+    # Only the runtime crates that generated clients depend on keep the
+    # 1.89 minimum; the generator crates follow `rust-toolchain.toml`.
     env:
       RUSTUP_TOOLCHAIN: "1.89.0"
       CARGO_FLAGS: >-
-        --workspace
+        --package ceej-ploidy-util
+        --package ceej-ploidy-pointer
+        --package ceej-ploidy-pointer-derive
         ${{ matrix.features == 'all' && '--all-features' || '' }}
         ${{ matrix.features == 'none' && '--no-default-features' || '' }}
     steps:
