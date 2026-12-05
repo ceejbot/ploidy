@@ -14,7 +14,7 @@ exclude = ["conformance/petstore-v3-client"]
 resolver = "3"
 
 [workspace.package]
-version = "0.16.0"
+version = "0.17.0"
 license = "Apache-2.0"
 edition = "2024"
 repository = "https://github.com/ceejbot/ploidy"
@@ -30,10 +30,10 @@ opentelemetry = { version = "0.33", default-features = false, features = [
     "trace",
 ] }
 opentelemetry-http = { version = "0.33", default-features = false }
-ploidy-codegen-rust = { package = "ceej-ploidy-codegen-rust", path = "ploidy-codegen-rust", version = "0.16.0" }
-ploidy-core = { package = "ceej-ploidy-core", path = "ploidy-core", version = "0.16.0" }
-ploidy-pointer = { package = "ceej-ploidy-pointer", path = "ploidy-pointer", version = "0.16.0" }
-ploidy-pointer-derive = { package = "ceej-ploidy-pointer-derive", path = "ploidy-pointer-derive", version = "0.16.0" }
+ploidy-codegen-rust = { package = "ceej-ploidy-codegen-rust", path = "ploidy-codegen-rust", version = "0.17.0" }
+ploidy-core = { package = "ceej-ploidy-core", path = "ploidy-core", version = "0.17.0" }
+ploidy-pointer = { package = "ceej-ploidy-pointer", path = "ploidy-pointer", version = "0.17.0" }
+ploidy-pointer-derive = { package = "ceej-ploidy-pointer-derive", path = "ploidy-pointer-derive", version = "0.17.0" }
 pretty_assertions = "1"
 ref-cast = "1"
 rustc-hash = "2"

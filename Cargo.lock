@@ -198,7 +198,7 @@ dependencies = [
 
 [[package]]
 name = "ceej-ploidy"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "ceej-ploidy-codegen-rust",
  "ceej-ploidy-core",
@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "ceej-ploidy-codegen-rust"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "ceej-ploidy-core",
  "indoc",
@@ -237,7 +237,7 @@ dependencies = [
 
 [[package]]
 name = "ceej-ploidy-core"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "atomic_refcell",
  "bumpalo",
@@ -269,7 +269,7 @@ dependencies = [
 
 [[package]]
 name = "ceej-ploidy-pointer"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "ceej-ploidy-pointer-derive",
  "indexmap",
@@ -286,7 +286,7 @@ dependencies = [
 
 [[package]]
 name = "ceej-ploidy-pointer-derive"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "heck",
  "itertools",
@@ -298,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "ceej-ploidy-util"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "base64",
  "ceej-ploidy-pointer",
