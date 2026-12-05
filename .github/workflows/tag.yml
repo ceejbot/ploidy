@@ -62,13 +62,25 @@ jobs:
       - name: Regenerate Cargo lockfile
         run: cargo generate-lockfile
 
+      # The golden conformance client sits outside the workspace and depends
+      # on `ploidy-util` by path and version, so its manifest must move with
+      # the release. Codegen writes its own version into the manifest; its
+      # unformatted sources are discarded, leaving the checked-in golden.
+      - name: Update conformance client manifest
+        run: |
+          cargo run -q -p ceej-ploidy -- generate rust conformance/specs/petstore-v3.json -o conformance/petstore-v3-client --name petstore-v3-client
+          git restore conformance/petstore-v3-client/src
+          cargo generate-lockfile --manifest-path conformance/petstore-v3-client/Cargo.toml
+
       # Fork tags carry a `ceej-` prefix so they never collide with upstream's
       # `v*` tags when fetching both remotes.
       - name: Commit and tag
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Cargo.toml Cargo.lock
+          git add Cargo.toml Cargo.lock \
+            conformance/petstore-v3-client/Cargo.toml \
+            conformance/petstore-v3-client/Cargo.lock
           git commit -m "chore(release): ceej-v${NEW_PLOIDY_VERSION}"
           git tag "ceej-v${NEW_PLOIDY_VERSION}"
 
