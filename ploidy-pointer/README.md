@@ -15,7 +15,7 @@ This crate provides a way to traverse typed Rust data structures using JSON Poin
 - `derive` (_default_): Enables the `#[derive(JsonPointee)]` and `#[derive(JsonPointerTarget)]` macros.
 - `did-you-mean`: Adds suggestions for typos to error messages.
 - `serde_json`: Implements `Json{Pointee, PointerTarget}` for `serde_json::Value`.
-- `chrono`: Implements `Json{Pointee, PointerTarget}` for `chrono::DateTime<Utc>`.
+- `jiff`: Implements `Json{Pointee, PointerTarget}` for `jiff::Timestamp` and `jiff::civil::Date`.
 - `url`: Implements `Json{Pointee, PointerTarget}` for `url::Url`.
 - `indexmap`: Implements `Json{Pointee, PointerTarget}` for `indexmap::IndexMap`.
 - `full`: Enables all features.

@@ -149,7 +149,7 @@ mod tests {
             #[serde(crate = "::ploidy_util::serde", untagged)]
             #[ploidy(pointer(crate = "::ploidy_util::pointer", untagged))]
             pub enum DateOrUnix {
-                DateTime(::ploidy_util::chrono::DateTime<::ploidy_util::chrono::Utc>),
+                DateTime(::ploidy_util::jiff::Timestamp),
                 I32(i32)
             }
         };

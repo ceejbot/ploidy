@@ -339,7 +339,7 @@ mod tests {
             #[ploidy(pointer(crate = "::ploidy_util::pointer"))]
             pub struct Record {
                 pub id: ::std::string::String,
-                pub deleted_at: ::std::option::Option<::ploidy_util::chrono::DateTime<::ploidy_util::chrono::Utc>>,
+                pub deleted_at: ::std::option::Option<::ploidy_util::jiff::Timestamp>,
             }
         };
         assert_eq!(actual, expected);
@@ -391,7 +391,7 @@ mod tests {
             #[ploidy(pointer(crate = "::ploidy_util::pointer"))]
             pub struct Record {
                 pub id: ::std::string::String,
-                pub deleted_at: ::std::option::Option<::ploidy_util::chrono::DateTime<::ploidy_util::chrono::Utc>>,
+                pub deleted_at: ::std::option::Option<::ploidy_util::jiff::Timestamp>,
             }
         };
         assert_eq!(actual, expected);
@@ -442,7 +442,7 @@ mod tests {
             pub struct Record {
                 pub id: ::std::string::String,
                 #[serde(default, skip_serializing_if = "::ploidy_util::absent::AbsentOr::is_absent")]
-                pub deleted_at: ::ploidy_util::absent::AbsentOr<::ploidy_util::chrono::DateTime<::ploidy_util::chrono::Utc>>,
+                pub deleted_at: ::ploidy_util::absent::AbsentOr<::ploidy_util::jiff::Timestamp>,
             }
         };
         assert_eq!(actual, expected);

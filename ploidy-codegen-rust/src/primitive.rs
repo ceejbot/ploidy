@@ -35,7 +35,7 @@ impl<'a> ToTokens for CodegenPrimitive<'a> {
                 let format = self.graph.date_time_format();
                 match format {
                     DateTimeFormat::Rfc3339 => {
-                        quote! { ::ploidy_util::chrono::DateTime<::ploidy_util::chrono::Utc> }
+                        quote! { ::ploidy_util::jiff::Timestamp }
                     }
                     DateTimeFormat::UnixSeconds => {
                         quote! { ::ploidy_util::date_time::UnixSeconds }
@@ -52,7 +52,7 @@ impl<'a> ToTokens for CodegenPrimitive<'a> {
                 }
             }
             PrimitiveType::UnixTime => quote! { ::ploidy_util::date_time::UnixSeconds },
-            PrimitiveType::Date => quote! { ::ploidy_util::chrono::NaiveDate },
+            PrimitiveType::Date => quote! { ::ploidy_util::jiff::civil::Date },
             PrimitiveType::Url => quote! { ::ploidy_util::url::Url },
             PrimitiveType::Uuid => quote! { ::ploidy_util::uuid::Uuid },
             PrimitiveType::Bytes => quote! { ::ploidy_util::binary::Base64 },
@@ -483,8 +483,7 @@ mod tests {
         };
         let p = CodegenPrimitive::new(&graph, ty);
         let actual: syn::Type = parse_quote!(#p);
-        let expected: syn::Type =
-            parse_quote!(::ploidy_util::chrono::DateTime<::ploidy_util::chrono::Utc>);
+        let expected: syn::Type = parse_quote!(::ploidy_util::jiff::Timestamp);
         assert_eq!(actual, expected);
     }
 
@@ -664,7 +663,7 @@ mod tests {
         };
         let p = CodegenPrimitive::new(&graph, ty);
         let actual: syn::Type = parse_quote!(#p);
-        let expected: syn::Type = parse_quote!(::ploidy_util::chrono::NaiveDate);
+        let expected: syn::Type = parse_quote!(::ploidy_util::jiff::civil::Date);
         assert_eq!(actual, expected);
     }
 

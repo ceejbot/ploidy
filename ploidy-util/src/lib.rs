@@ -15,8 +15,8 @@ pub use date_time::{
 pub use pointer::{JsonPointeeExt, JsonPointerError};
 pub use query::{QueryParamError, QuerySerializer, QueryStyle};
 
-pub use chrono;
 pub use http;
+pub use jiff;
 pub use ploidy_pointer as pointer;
 pub use reqwest;
 pub use serde;

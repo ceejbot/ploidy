@@ -23,10 +23,8 @@ serde_json = { workspace = true, optional = true }
 strsim = { version = "0.11", optional = true }
 thiserror = "2"
 
-[dependencies.chrono]
-version = "0.4"
-default-features = false
-features = []
+[dependencies.jiff]
+workspace = true
 optional = true
 
 [dependencies.url]
@@ -44,7 +42,7 @@ optional = true
 [features]
 default = ["derive"]
 full = [
-    "chrono",
+    "jiff",
     "derive",
     "did-you-mean",
     "indexmap",
@@ -54,7 +52,7 @@ full = [
     "url",
     "uuid",
 ]
-chrono = ["dep:chrono"]
+jiff = ["dep:jiff"]
 derive = ["dep:ploidy-pointer-derive"]
 did-you-mean = ["dep:strsim", "ploidy-pointer-derive/did-you-mean"]
 indexmap = ["dep:indexmap"]

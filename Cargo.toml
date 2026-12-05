@@ -25,6 +25,7 @@ rust-version = "1.100"
 [workspace.dependencies]
 either = "1"
 indoc = "2"
+jiff = { version = "1.1", default-features = false, features = ["std"] }
 opentelemetry = { version = "0.33", default-features = false, features = [
     "trace",
 ] }

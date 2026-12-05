@@ -13,8 +13,12 @@ pub struct CodegenConfig {
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum DateTimeFormat {
-    /// RFC 3339 (ISO 8601) format, using `chrono::DateTime<Utc>`.
+    /// RFC 3339 (ISO 8601) format, using `jiff::Timestamp`.
     /// This is how OpenAPI 3.0 represents `date-time` types.
+    ///
+    /// Deserialization rejects values after `Timestamp::MAX`
+    /// (`9999-12-30T22:00:00.999999999Z`), including the common
+    /// `9999-12-31T23:59:59Z` sentinel.
     #[default]
     Rfc3339,
 

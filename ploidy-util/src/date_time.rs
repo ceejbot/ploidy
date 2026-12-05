@@ -1,18 +1,18 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use ploidy_pointer::{JsonPointee, JsonPointeeError, JsonPointer, JsonPointerTypeError};
-use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
 
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct UnixMicroseconds(DateTime<Utc>);
+pub struct UnixMicroseconds(Timestamp);
 
-impl From<DateTime<Utc>> for UnixMicroseconds {
+impl From<Timestamp> for UnixMicroseconds {
     #[inline]
-    fn from(value: DateTime<Utc>) -> Self {
+    fn from(value: Timestamp) -> Self {
         Self(value)
     }
 }
 
-impl From<UnixMicroseconds> for DateTime<Utc> {
+impl From<UnixMicroseconds> for Timestamp {
     #[inline]
     fn from(value: UnixMicroseconds) -> Self {
         value.0
@@ -24,16 +24,17 @@ impl TryFrom<i64> for UnixMicroseconds {
 
     #[inline]
     fn try_from(value: i64) -> Result<Self, Self::Error> {
-        Ok(Self(DateTime::from_timestamp_micros(value).ok_or_else(
-            || TryFromTimestampError::Range(value.into()),
-        )?))
+        Timestamp::from_microsecond(value)
+            .map(Self)
+            .map_err(|_| TryFromTimestampError::Range(value.into()))
     }
 }
 
 impl Serialize for UnixMicroseconds {
     #[inline]
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_i64(self.0.timestamp_micros())
+        // Round toward the preceding microsecond, including before the epoch.
+        serializer.serialize_i64(self.0.as_nanosecond().div_euclid(1_000) as i64)
     }
 }
 
@@ -42,24 +43,22 @@ impl<'de> Deserialize<'de> for UnixMicroseconds {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         use de::Error;
         let timestamp = NumericTimestamp::deserialize(deserializer)?;
-        let micros = timestamp.try_into().map_err(D::Error::custom)?;
-        DateTime::from_timestamp_micros(micros)
-            .map(Self)
-            .ok_or_else(|| D::Error::custom(TryFromTimestampError::Range(micros.into())))
+        let micros: i64 = timestamp.try_into().map_err(D::Error::custom)?;
+        Self::try_from(micros).map_err(D::Error::custom)
     }
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct UnixMilliseconds(DateTime<Utc>);
+pub struct UnixMilliseconds(Timestamp);
 
-impl From<DateTime<Utc>> for UnixMilliseconds {
+impl From<Timestamp> for UnixMilliseconds {
     #[inline]
-    fn from(value: DateTime<Utc>) -> Self {
+    fn from(value: Timestamp) -> Self {
         Self(value)
     }
 }
 
-impl From<UnixMilliseconds> for DateTime<Utc> {
+impl From<UnixMilliseconds> for Timestamp {
     #[inline]
     fn from(value: UnixMilliseconds) -> Self {
         value.0
@@ -71,16 +70,17 @@ impl TryFrom<i64> for UnixMilliseconds {
 
     #[inline]
     fn try_from(value: i64) -> Result<Self, Self::Error> {
-        Ok(Self(DateTime::from_timestamp_millis(value).ok_or_else(
-            || TryFromTimestampError::Range(value.into()),
-        )?))
+        Timestamp::from_millisecond(value)
+            .map(Self)
+            .map_err(|_| TryFromTimestampError::Range(value.into()))
     }
 }
 
 impl Serialize for UnixMilliseconds {
     #[inline]
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_i64(self.0.timestamp_millis())
+        // Round toward the preceding millisecond, including before the epoch.
+        serializer.serialize_i64(self.0.as_nanosecond().div_euclid(1_000_000) as i64)
     }
 }
 
@@ -89,24 +89,22 @@ impl<'de> Deserialize<'de> for UnixMilliseconds {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         use de::Error;
         let timestamp = NumericTimestamp::deserialize(deserializer)?;
-        let millis = timestamp.try_into().map_err(D::Error::custom)?;
-        DateTime::from_timestamp_millis(millis)
-            .map(Self)
-            .ok_or_else(|| D::Error::custom(TryFromTimestampError::Range(millis.into())))
+        let millis: i64 = timestamp.try_into().map_err(D::Error::custom)?;
+        Self::try_from(millis).map_err(D::Error::custom)
     }
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct UnixNanoseconds(DateTime<Utc>);
+pub struct UnixNanoseconds(Timestamp);
 
-impl From<DateTime<Utc>> for UnixNanoseconds {
+impl From<Timestamp> for UnixNanoseconds {
     #[inline]
-    fn from(value: DateTime<Utc>) -> Self {
+    fn from(value: Timestamp) -> Self {
         Self(value)
     }
 }
 
-impl From<UnixNanoseconds> for DateTime<Utc> {
+impl From<UnixNanoseconds> for Timestamp {
     #[inline]
     fn from(value: UnixNanoseconds) -> Self {
         value.0
@@ -116,14 +114,19 @@ impl From<UnixNanoseconds> for DateTime<Utc> {
 impl From<i64> for UnixNanoseconds {
     #[inline]
     fn from(value: i64) -> Self {
-        Self(DateTime::from_timestamp_nanos(value))
+        // Every `i64` nanosecond count fits within `Timestamp`'s range.
+        Self(Timestamp::from_nanosecond(value.into()).unwrap())
     }
 }
 
 impl Serialize for UnixNanoseconds {
     #[inline]
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_i64(self.0.timestamp_nanos_opt().unwrap_or(i64::MAX))
+        use ser::Error;
+        let nanos = self.0.as_nanosecond();
+        let nanos = i64::try_from(nanos)
+            .map_err(|_| S::Error::custom(TryFromTimestampError::Range(nanos)))?;
+        serializer.serialize_i64(nanos)
     }
 }
 
@@ -132,22 +135,22 @@ impl<'de> Deserialize<'de> for UnixNanoseconds {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         use de::Error;
         let timestamp = NumericTimestamp::deserialize(deserializer)?;
-        let nanos = timestamp.try_into().map_err(D::Error::custom)?;
-        Ok(Self(DateTime::from_timestamp_nanos(nanos)))
+        let nanos: i64 = timestamp.try_into().map_err(D::Error::custom)?;
+        Ok(Self::from(nanos))
     }
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct UnixSeconds(DateTime<Utc>);
+pub struct UnixSeconds(Timestamp);
 
-impl From<DateTime<Utc>> for UnixSeconds {
+impl From<Timestamp> for UnixSeconds {
     #[inline]
-    fn from(value: DateTime<Utc>) -> Self {
+    fn from(value: Timestamp) -> Self {
         Self(value)
     }
 }
 
-impl From<UnixSeconds> for DateTime<Utc> {
+impl From<UnixSeconds> for Timestamp {
     #[inline]
     fn from(value: UnixSeconds) -> Self {
         value.0
@@ -159,16 +162,17 @@ impl TryFrom<i64> for UnixSeconds {
 
     #[inline]
     fn try_from(value: i64) -> Result<Self, Self::Error> {
-        Ok(Self(DateTime::from_timestamp_secs(value).ok_or_else(
-            || TryFromTimestampError::Range(value.into()),
-        )?))
+        Timestamp::from_second(value)
+            .map(Self)
+            .map_err(|_| TryFromTimestampError::Range(value.into()))
     }
 }
 
 impl Serialize for UnixSeconds {
     #[inline]
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_i64(self.0.timestamp())
+        // Round toward the preceding second, including before the epoch.
+        serializer.serialize_i64(self.0.as_nanosecond().div_euclid(1_000_000_000) as i64)
     }
 }
 
@@ -177,10 +181,8 @@ impl<'de> Deserialize<'de> for UnixSeconds {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         use de::Error;
         let timestamp = NumericTimestamp::deserialize(deserializer)?;
-        let secs = timestamp.try_into().map_err(D::Error::custom)?;
-        DateTime::from_timestamp_secs(secs)
-            .map(Self)
-            .ok_or_else(|| D::Error::custom(TryFromTimestampError::Range(secs.into())))
+        let secs: i64 = timestamp.try_into().map_err(D::Error::custom)?;
+        Self::try_from(secs).map_err(D::Error::custom)
     }
 }
 
@@ -210,7 +212,7 @@ impl TryFrom<NumericTimestamp<'_>> for i64 {
 
 #[derive(Debug, thiserror::Error)]
 pub enum TryFromTimestampError {
-    #[error("timestamp `{0}` out of range for `DateTime<Utc>`")]
+    #[error("timestamp `{0}` out of range")]
     Range(i128),
     #[error("can't convert `{0}` to timestamp")]
     Str(String),
@@ -241,135 +243,99 @@ impl_pointee_for!(
 mod tests {
     use super::*;
 
-    // MARK: Unix seconds
+    // MARK: Unix timestamp round trips
 
     #[test]
-    fn test_unix_seconds_deserialize_from_number() {
-        let json = "1609459200";
-        let result: UnixSeconds = serde_json::from_str(json).unwrap();
-        let dt: DateTime<Utc> = result.into();
-        assert_eq!(dt.timestamp(), 1609459200);
+    fn test_unix_seconds_round_trip() {
+        for value in [0, -1, 1609459200] {
+            let dt = Timestamp::from_second(value).unwrap();
+            let ts = UnixSeconds::from(dt);
+            assert_eq!(serde_json::to_string(&ts).unwrap(), value.to_string());
+            for json in [value.to_string(), format!(r#""{value}""#)] {
+                let result: UnixSeconds = serde_json::from_str(&json).unwrap();
+                assert_eq!(Timestamp::from(result), dt);
+            }
+        }
     }
 
     #[test]
-    fn test_unix_seconds_deserialize_from_string() {
-        let json = r#""1609459200""#;
-        let result: UnixSeconds = serde_json::from_str(json).unwrap();
-        let dt: DateTime<Utc> = result.into();
-        assert_eq!(dt.timestamp(), 1609459200);
+    fn test_unix_milliseconds_round_trip() {
+        for value in [0, -1, 1609459200123] {
+            let dt = Timestamp::from_millisecond(value).unwrap();
+            let ts = UnixMilliseconds::from(dt);
+            assert_eq!(serde_json::to_string(&ts).unwrap(), value.to_string());
+            for json in [value.to_string(), format!(r#""{value}""#)] {
+                let result: UnixMilliseconds = serde_json::from_str(&json).unwrap();
+                assert_eq!(Timestamp::from(result), dt);
+            }
+        }
     }
 
     #[test]
-    fn test_unix_seconds_serialize() {
-        let dt = DateTime::from_timestamp_secs(1609459200).unwrap();
-        let ts = UnixSeconds::from(dt);
-        let json = serde_json::to_string(&ts).unwrap();
-        assert_eq!(json, "1609459200");
+    fn test_unix_microseconds_round_trip() {
+        for value in [0, -1, 1609459200123456] {
+            let dt = Timestamp::from_microsecond(value).unwrap();
+            let ts = UnixMicroseconds::from(dt);
+            assert_eq!(serde_json::to_string(&ts).unwrap(), value.to_string());
+            for json in [value.to_string(), format!(r#""{value}""#)] {
+                let result: UnixMicroseconds = serde_json::from_str(&json).unwrap();
+                assert_eq!(Timestamp::from(result), dt);
+            }
+        }
     }
 
     #[test]
-    fn test_unix_seconds_invalid_string() {
-        let json = r#""not-a-number""#;
-        let result: Result<UnixSeconds, _> = serde_json::from_str(json);
-        assert!(result.is_err());
+    fn test_unix_nanoseconds_round_trip() {
+        for value in [i64::MIN, -1, 0, 1609459200123456789, i64::MAX] {
+            let dt = Timestamp::from_nanosecond(value.into()).unwrap();
+            let ts = UnixNanoseconds::from(dt);
+            assert_eq!(serde_json::to_string(&ts).unwrap(), value.to_string());
+            for json in [value.to_string(), format!(r#""{value}""#)] {
+                let result: UnixNanoseconds = serde_json::from_str(&json).unwrap();
+                assert_eq!(Timestamp::from(result), dt);
+            }
+        }
     }
 
-    // MARK: Unix milliseconds
+    // MARK: Range and precision
 
     #[test]
-    fn test_unix_milliseconds_deserialize_from_number() {
-        let json = "1609459200123";
-        let result: UnixMilliseconds = serde_json::from_str(json).unwrap();
-        let dt: DateTime<Utc> = result.into();
-        assert_eq!(dt.timestamp_millis(), 1609459200123);
-    }
-
-    #[test]
-    fn test_unix_milliseconds_deserialize_from_string() {
-        let json = r#""1609459200123""#;
-        let result: UnixMilliseconds = serde_json::from_str(json).unwrap();
-        let dt: DateTime<Utc> = result.into();
-        assert_eq!(dt.timestamp_millis(), 1609459200123);
-    }
-
-    #[test]
-    fn test_unix_milliseconds_serialize() {
-        let dt = DateTime::from_timestamp_millis(1609459200123).unwrap();
-        let ts = UnixMilliseconds::from(dt);
-        let json = serde_json::to_string(&ts).unwrap();
-        assert_eq!(json, "1609459200123");
-    }
-
-    #[test]
-    fn test_unix_milliseconds_invalid_string() {
-        let json = r#""not-a-number""#;
-        let result: Result<UnixMilliseconds, _> = serde_json::from_str(json);
-        assert!(result.is_err());
-    }
-
-    // MARK: Unix microseconds
-
-    #[test]
-    fn test_unix_microseconds_deserialize_from_number() {
-        let json = "1609459200123456";
-        let result: UnixMicroseconds = serde_json::from_str(json).unwrap();
-        let dt: DateTime<Utc> = result.into();
-        assert_eq!(dt.timestamp_micros(), 1609459200123456);
+    fn test_unix_timestamps_reject_invalid_input() {
+        for json in [r#""not-a-number""#, "18446744073709551615", "1.5"] {
+            assert!(serde_json::from_str::<UnixSeconds>(json).is_err());
+            assert!(serde_json::from_str::<UnixMilliseconds>(json).is_err());
+            assert!(serde_json::from_str::<UnixMicroseconds>(json).is_err());
+            assert!(serde_json::from_str::<UnixNanoseconds>(json).is_err());
+        }
+        for value in [i64::MIN, i64::MAX] {
+            assert!(UnixSeconds::try_from(value).is_err());
+            assert!(UnixMilliseconds::try_from(value).is_err());
+            assert!(UnixMicroseconds::try_from(value).is_err());
+            let json = value.to_string();
+            assert!(serde_json::from_str::<UnixSeconds>(&json).is_err());
+            assert!(serde_json::from_str::<UnixMilliseconds>(&json).is_err());
+            assert!(serde_json::from_str::<UnixMicroseconds>(&json).is_err());
+        }
     }
 
     #[test]
-    fn test_unix_microseconds_deserialize_from_string() {
-        let json = r#""1609459200123456""#;
-        let result: UnixMicroseconds = serde_json::from_str(json).unwrap();
-        let dt: DateTime<Utc> = result.into();
-        assert_eq!(dt.timestamp_micros(), 1609459200123456);
+    fn test_unix_nanoseconds_serialize_out_of_range() {
+        for dt in [Timestamp::MIN, Timestamp::MAX] {
+            assert!(serde_json::to_string(&UnixNanoseconds::from(dt)).is_err());
+        }
     }
 
     #[test]
-    fn test_unix_microseconds_serialize() {
-        let dt = DateTime::from_timestamp_micros(1609459200123456).unwrap();
-        let ts = UnixMicroseconds::from(dt);
-        let json = serde_json::to_string(&ts).unwrap();
-        assert_eq!(json, "1609459200123456");
-    }
-
-    #[test]
-    fn test_unix_microseconds_invalid_string() {
-        let json = r#""not-a-number""#;
-        let result: Result<UnixMicroseconds, _> = serde_json::from_str(json);
-        assert!(result.is_err());
-    }
-
-    // MARK: Unix nanoseconds
-
-    #[test]
-    fn test_unix_nanoseconds_deserialize_from_number() {
-        let json = "1609459200123456789";
-        let result: UnixNanoseconds = serde_json::from_str(json).unwrap();
-        let dt: DateTime<Utc> = result.into();
-        assert_eq!(dt.timestamp_nanos_opt(), Some(1609459200123456789));
-    }
-
-    #[test]
-    fn test_unix_nanoseconds_deserialize_from_string() {
-        let json = r#""1609459200123456789""#;
-        let result: UnixNanoseconds = serde_json::from_str(json).unwrap();
-        let dt: DateTime<Utc> = result.into();
-        assert_eq!(dt.timestamp_nanos_opt(), Some(1609459200123456789));
-    }
-
-    #[test]
-    fn test_unix_nanoseconds_serialize() {
-        let dt = DateTime::from_timestamp_nanos(1609459200123456789);
-        let ts = UnixNanoseconds::from(dt);
-        let json = serde_json::to_string(&ts).unwrap();
-        assert_eq!(json, "1609459200123456789");
-    }
-
-    #[test]
-    fn test_unix_nanoseconds_invalid_string() {
-        let json = r#""not-a-number""#;
-        let result: Result<UnixNanoseconds, _> = serde_json::from_str(json);
-        assert!(result.is_err());
+    fn test_unix_timestamps_round_down_before_epoch() {
+        let dt = Timestamp::from_nanosecond(-1).unwrap();
+        assert_eq!(serde_json::to_string(&UnixSeconds::from(dt)).unwrap(), "-1");
+        assert_eq!(
+            serde_json::to_string(&UnixMilliseconds::from(dt)).unwrap(),
+            "-1"
+        );
+        assert_eq!(
+            serde_json::to_string(&UnixMicroseconds::from(dt)).unwrap(),
+            "-1"
+        );
     }
 }

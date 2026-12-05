@@ -36,9 +36,7 @@ pub struct Order {
         skip_serializing_if = "::ploidy_util::absent::AbsentOr::is_absent"
     )]
     #[ploidy(pointer(rename = "shipDate"))]
-    pub ship_date: ::ploidy_util::absent::AbsentOr<
-        ::ploidy_util::chrono::DateTime<::ploidy_util::chrono::Utc>,
-    >,
+    pub ship_date: ::ploidy_util::absent::AbsentOr<::ploidy_util::jiff::Timestamp>,
     /// Order Status
     #[serde(
         default,

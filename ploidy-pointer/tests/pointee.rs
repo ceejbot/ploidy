@@ -431,20 +431,35 @@ fn test_flatten_order_matters() {
 }
 
 #[test]
-#[cfg(feature = "chrono")]
-fn test_pointer_to_chrono_datetime() {
-    use chrono::{DateTime, Utc};
+#[cfg(feature = "jiff")]
+fn test_pointer_to_jiff_timestamp() {
+    use jiff::Timestamp;
+    use ploidy_pointer::JsonPointerTarget;
 
-    let timestamp: DateTime<Utc> = "2024-01-15T10:30:00Z".parse().unwrap();
+    let timestamp: Timestamp = "2024-01-15T10:30:00Z".parse().unwrap();
 
     // Empty pointer should return the timestamp itself.
     let pointer = JsonPointer::parse("").unwrap();
-    let result = timestamp.resolve(pointer).unwrap() as &dyn Any;
-    assert!(result.is::<DateTime<Utc>>());
+    let result = timestamp.resolve(pointer).unwrap();
+    assert_eq!(Timestamp::from_pointee(result).unwrap(), timestamp);
 
     // Non-empty pointer should fail.
     let pointer = JsonPointer::parse("/foo").unwrap();
     assert!(timestamp.resolve(pointer).is_err());
+}
+
+#[test]
+#[cfg(feature = "jiff")]
+fn test_pointer_to_jiff_date() {
+    use jiff::civil::Date;
+    use ploidy_pointer::JsonPointerTarget;
+
+    let date: Date = "2024-01-15".parse().unwrap();
+    let pointer = JsonPointer::parse("").unwrap();
+    let result = date.resolve(pointer).unwrap();
+    assert_eq!(Date::from_pointee(result).unwrap(), date);
+    let pointer = JsonPointer::parse("/foo").unwrap();
+    assert!(date.resolve(pointer).is_err());
 }
 
 #[test]

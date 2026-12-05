@@ -117,8 +117,10 @@ date-time-format = "unix-seconds"
 # date-time-format = "unix-milliseconds"  # Use `ploidy_util::UnixMilliseconds`.
 # date-time-format = "unix-microseconds"  # Use `ploidy_util::UnixMicroseconds`.
 # date-time-format = "unix-nanoseconds"   # Use `ploidy_util::UnixNanoseconds`.
-# date-time-format = "rfc3339"            # Use `chrono::DateTime<Utc>` (RFC 3339 / ISO 8601 strings).
+# date-time-format = "rfc3339"            # Use `jiff::Timestamp` (RFC 3339 / ISO 8601 strings).
 ```
+
+Every format stores a [`jiff::Timestamp`](https://docs.rs/jiff/latest/jiff/struct.Timestamp.html), whose range ends at `9999-12-30T22:00:00.999999999Z`. A later value fails deserialization of the response that contains it. This includes `9999-12-31T23:59:59Z`, which some APIs use as a "never expires" sentinel.
 
 ### Minimum Rust version for generated code
 

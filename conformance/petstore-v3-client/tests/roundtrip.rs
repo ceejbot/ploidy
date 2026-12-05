@@ -15,6 +15,7 @@ use petstore_v3_client::types::order::types::Status as OrderStatus;
 use petstore_v3_client::types::pet::types::Status as PetStatus;
 use petstore_v3_client::types::{Category, Order, Pet, Tag, User};
 use petstore_v3_client::util::absent::AbsentOr;
+use petstore_v3_client::util::jiff::Timestamp;
 use petstore_v3_client::util::serde_json::{self, Value};
 
 // MARK: Pet
@@ -107,10 +108,21 @@ fn test_order_round_trips_including_datetime() {
     assert_eq!(order.status, AbsentOr::Present(OrderStatus::Placed));
     assert_eq!(order.complete, AbsentOr::Present(false));
 
-    // Idempotence rather than exact-input match: chrono may normalize the
+    // Idempotence rather than exact-input match: Jiff may normalize the
     // `shipDate` textual form, so assert the value survives a full round-trip.
     let reparsed: Order = serde_json::from_value(serde_json::to_value(&order).unwrap()).unwrap();
     assert_eq!(order, reparsed);
+}
+
+#[test]
+fn test_order_rejects_ship_date_after_timestamp_max() {
+    let latest: Order =
+        serde_json::from_str(r#"{ "shipDate": "9999-12-30T22:00:00.999999999Z" }"#).unwrap();
+    assert_eq!(latest.ship_date, AbsentOr::Present(Timestamp::MAX));
+
+    // APIs use the last second of year 9999 as a "never expires" sentinel.
+    // It lies past `Timestamp::MAX`, so the whole payload fails to decode.
+    assert!(serde_json::from_str::<Order>(r#"{ "shipDate": "9999-12-31T23:59:59Z" }"#).is_err());
 }
 
 // MARK: User

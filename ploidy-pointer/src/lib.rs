@@ -326,12 +326,33 @@ macro_rules! impl_pointee_for {
 }
 
 impl_pointee_for!(
-    i8, u8, i16, u16, i32, u32, i64, u64, i128, u128, isize, usize, f32, f64, bool, String, &'static str,
-    #[cfg(feature = "chrono")] chrono::DateTime<chrono::Utc>,
-    #[cfg(feature = "chrono")] chrono::NaiveDate,
-    #[cfg(feature = "url")] url::Url,
-    #[cfg(feature = "uuid")] uuid::Uuid,
-    #[cfg(feature = "serde_bytes")] serde_bytes::ByteBuf,
+    i8,
+    u8,
+    i16,
+    u16,
+    i32,
+    u32,
+    i64,
+    u64,
+    i128,
+    u128,
+    isize,
+    usize,
+    f32,
+    f64,
+    bool,
+    String,
+    &'static str,
+    #[cfg(feature = "jiff")]
+    jiff::Timestamp,
+    #[cfg(feature = "jiff")]
+    jiff::civil::Date,
+    #[cfg(feature = "url")]
+    url::Url,
+    #[cfg(feature = "uuid")]
+    uuid::Uuid,
+    #[cfg(feature = "serde_bytes")]
+    serde_bytes::ByteBuf,
 );
 
 macro_rules! impl_copied_pointer_target_for {
@@ -357,10 +378,27 @@ macro_rules! impl_copied_pointer_target_for {
 }
 
 impl_copied_pointer_target_for!(
-    i8, u8, i16, u16, i32, u32, i64, u64, i128, u128, isize, usize, f32, f64, bool,
-    #[cfg(feature = "chrono")] chrono::DateTime<chrono::Utc>,
-    #[cfg(feature = "chrono")] chrono::NaiveDate,
-    #[cfg(feature = "uuid")] uuid::Uuid,
+    i8,
+    u8,
+    i16,
+    u16,
+    i32,
+    u32,
+    i64,
+    u64,
+    i128,
+    u128,
+    isize,
+    usize,
+    f32,
+    f64,
+    bool,
+    #[cfg(feature = "jiff")]
+    jiff::Timestamp,
+    #[cfg(feature = "jiff")]
+    jiff::civil::Date,
+    #[cfg(feature = "uuid")]
+    uuid::Uuid,
 );
 
 #[cfg(feature = "serde_bytes")]
