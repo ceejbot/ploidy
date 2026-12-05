@@ -87,6 +87,11 @@ jobs:
       - name: Verify release
         run: cargo package --workspace --locked
 
+      # The checkout doesn't persist credentials, so the steps above, which
+      # build and run third-party code, never see the token. Only this step
+      # receives it.
       - name: Push commit and tag
+        env:
+          GH_REPO_PAT: ${{ secrets.GH_REPO_PAT }}
         run: |
-          git push --atomic origin "$GITHUB_REF_NAME" "ceej-v${NEW_PLOIDY_VERSION}"
+          git push --atomic "https://x-access-token:${GH_REPO_PAT}@github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF_NAME" "ceej-v${NEW_PLOIDY_VERSION}"
