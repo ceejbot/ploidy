@@ -30,17 +30,12 @@ ploidy-pointer = { workspace = true, features = [
     "url",
     "uuid",
 ] }
-reqwest = { version = "0.13", default-features = false, features = [
+reqwest = { version = "0.13", features = [
     "form",
     "http2",
     "json",
     "multipart",
     "query",
-    # rustls without a bundled crypto provider: the embedding
-    # application installs a process-default CryptoProvider itself.
-    # (Boltzmann pins ring; reqwest's plain "rustls" feature would
-    # force aws-lc-rs into every consumer via feature unification.)
-    "rustls-no-provider",
 ] }
 serde = { workspace = true, features = ["derive"] }
 serde_bytes = "0.11"
@@ -61,3 +56,6 @@ trace-context = [
     "dep:opentelemetry-http",
     "dep:tracing-opentelemetry",
 ]
+
+[lints]
+workspace = true

@@ -23,3 +23,19 @@ conformance-accept:
 # Heavier than `conformance`; builds the generated dependency tree.
 conformance-full: conformance
     cargo test -p ceej-ploidy --test conformance -- --ignored
+
+# Run all tests
+test:
+	cargo nextest run --workspace --all-features
+
+# Clippy and formatting checks.
+lint:
+	cargo clippy --workspace --all-targets --all-features --no-deps
+	cargo +nightly fmt --check
+
+# AUdit deps
+audit:
+	cargo audit
+
+# Run all the same checks we check in CI.
+ci: test conformance-full lint audit

@@ -25,3 +25,6 @@ thiserror = "2"
 [features]
 default = []
 did-you-mean = []
+
+[lints]
+workspace = true

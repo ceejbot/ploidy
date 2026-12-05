@@ -65,9 +65,10 @@ jobs:
       CARGO_TERM_COLOR: always
     steps:
       - name: Check out repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}
+          persist-credentials: false
 
       - name: Add target to Rust toolchain
         shell: bash
@@ -77,7 +78,7 @@ jobs:
           rustup target add "$TARGET"
 
       - name: Restore Cargo packages and metadata
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry/index/
@@ -125,7 +126,7 @@ jobs:
 
       - name: Sign macOS binary
         if: ${{ matrix.platform.os == 'macos' && github.repository == 'linabutler/ploidy' }}
-        uses: indygreg/apple-code-sign-action@44d0985b7f4363198e80b6fea63ac3e9dd3e9957 # v1.1
+        uses: indygreg/apple-code-sign-action@5e7a4a01fe4dffe948ef3bcf1f4538d963cb0c72 # v1.2
         with:
           sign: true
           input_path: ./target/${{ matrix.platform.target }}/release/${{ matrix.binary }}
@@ -193,12 +194,13 @@ jobs:
       CARGO_TERM_COLOR: always
     steps:
       - name: Check out repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.ref }}
 
       - name: Authenticate with crates.io
-        uses: rust-lang/crates-io-auth-action@v1
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         id: auth
 
       - name: Publish all packages

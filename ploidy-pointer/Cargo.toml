@@ -63,3 +63,6 @@ serde_bytes = ["dep:serde_bytes"]
 serde_json = ["dep:serde_json"]
 url = ["dep:url"]
 uuid = ["dep:uuid"]
+
+[lints]
+workspace = true

@@ -50,3 +50,6 @@ pkg-fmt = "tgz"
 
 [package.metadata.binstall.overrides.x86_64-unknown-linux-musl]
 pkg-fmt = "tgz"
+
+[lints]
+workspace = true
