@@ -207,3 +207,11 @@ if f.discriminator() { continue; }
 ## Project memory
 
 This project uses the trivia MCP. All memories are tagged `project:ploidy`. Recall by that tag at the start of work. Add new lessons via the `session-retro` skill.
+
+Between retros, memorize three kinds of thing: a correction the user makes
+to how you work, a standing fact a later session needs, and an outside
+pointer the user would otherwise restate. Write each once, as one short
+spoke (`ploidy/avoid/<handle>` or `ploidy/learned/<handle>`, tagged
+`project:ploidy`, its kind, and one `theme:`), and leave it for the retro.
+A decision about a document goes into that document's own decided list in
+the turn it is made; memory gets one pointer to the document at the retro.
