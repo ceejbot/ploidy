@@ -61,6 +61,11 @@ impl ToTokens for CodegenClientModule<'_> {
         } else {
             quote! {
                 /// Creates a new client.
+                ///
+                /// This API documents no redirect responses, so the client
+                /// follows redirects, as `reqwest` does by default. Use
+                /// [`Self::with_reqwest_client`] to supply a client with a
+                /// different redirect policy.
                 pub fn new(base_url: impl AsRef<str>) -> Result<Self, crate::error::Error> {
                     Ok(Self::with_reqwest_client(
                         ::ploidy_util::reqwest::Client::new(),
@@ -298,6 +303,11 @@ mod tests {
 
         let expected: syn::ImplItemFn = parse_quote! {
             /// Creates a new client.
+            ///
+            /// This API documents no redirect responses, so the client
+            /// follows redirects, as `reqwest` does by default. Use
+            /// [`Self::with_reqwest_client`] to supply a client with a
+            /// different redirect policy.
             pub fn new(base_url: impl AsRef<str>) -> Result<Self, crate::error::Error> {
                 Ok(Self::with_reqwest_client(
                     ::ploidy_util::reqwest::Client::new(),
