@@ -11,6 +11,11 @@ edition = "2024"
 # this fork publishes the runtime under; codegen emits it.
 ploidy-util = { version = "0.17.0", path = "../../ploidy-util" , package = "ceej-ploidy-util" }
 
+[dev-dependencies]
+# Drives the client in `tests/redirect.rs`, which checks the redirect policy
+# against local sockets. `reqwest` already brings `tokio` into the build.
+tokio = { version = "1", features = ["macros", "net", "rt", "time"] }
+
 [features]
 trace-context = ["tracing", "ploidy-util/trace-context"]
 tracing = ["ploidy-util/tracing"]

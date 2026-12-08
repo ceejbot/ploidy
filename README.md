@@ -419,6 +419,8 @@ The client uses [Reqwest](https://docs.rs/reqwest) under the hood, and has sever
 * `request()` returns a raw [`RequestBuilder`](https://docs.rs/reqwest/latest/reqwest/struct.RequestBuilder.html) with the client's base URL and default headers already applied. Use this for requests that the operation methods don't cover.
 * `Client::with_reqwest_client()` creates a client with a custom `reqwest::Client`. Use this to configure connection options like proxies, timeouts, and TLS.
 
+`Client::new()` takes its redirect policy from the spec. When an operation documents a 301, 302, 303, 307, or 308 response, the client never follows redirects, so the operation can return that response. Otherwise, the client follows a redirect only to the origin that sent it, or from `http` to `https` on the same host. A redirect to any other origin fails the request, because following it would send the client's default headers, API keys included, to a different server. A client built with `Client::with_reqwest_client()` uses the policy of the `reqwest::Client` it's given.
+
 Generated clients also have two opt-in observability features:
 
 * `tracing` instruments each operation method with a [`tracing` span](https://docs.rs/tracing/latest/tracing/span/index.html).

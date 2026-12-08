@@ -9,12 +9,41 @@ impl Client {
     /// Creates a new client.
     ///
     /// This API documents no redirect responses, so the client
-    /// follows redirects, as `reqwest` does by default. Use
+    /// follows redirects, but only to the origin that sent
+    /// them, or from `http` to `https` on the same host. A
+    /// redirect to any other origin fails the request, because
+    /// following it would send this client's headers, API keys
+    /// included, to a different server. Use
     /// [`Self::with_reqwest_client`] to supply a client with a
     /// different redirect policy.
     pub fn new(base_url: impl AsRef<str>) -> Result<Self, crate::error::Error> {
         Ok(Self::with_reqwest_client(
-            ::ploidy_util::reqwest::Client::new(),
+            ::ploidy_util::reqwest::Client::builder()
+                .redirect(::ploidy_util::reqwest::redirect::Policy::custom(
+                    |attempt| {
+                        let Some(previous) = attempt.previous().last() else {
+                            return attempt.stop();
+                        };
+                        let next = attempt.url();
+                        let same_host = next.host_str() == previous.host_str();
+                        let same_origin = same_host
+                            && next.scheme() == previous.scheme()
+                            && next.port_or_known_default() == previous.port_or_known_default();
+                        let upgrade = same_host
+                            && previous.scheme() == "http"
+                            && previous.port_or_known_default() == Some(80)
+                            && next.scheme() == "https"
+                            && next.port_or_known_default() == Some(443);
+                        if !(same_origin || upgrade) {
+                            attempt.error("refused a redirect to another origin")
+                        } else if attempt.previous().len() > 10 {
+                            attempt.error("too many redirects")
+                        } else {
+                            attempt.follow()
+                        }
+                    },
+                ))
+                .build()?,
             base_url.as_ref().parse()?,
         ))
     }
