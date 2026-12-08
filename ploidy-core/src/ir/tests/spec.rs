@@ -2088,6 +2088,128 @@ fn test_keeps_header_parameters_but_ignores_cookies() {
     );
 }
 
+#[test]
+fn test_ignores_header_parameters_reserved_by_openapi() {
+    let doc = Document::from_yaml(indoc::indoc! {"
+        openapi: 3.0.0
+        info:
+          title: Test API
+          version: 1.0
+        paths:
+          /uploads:
+            put:
+              operationId: putUpload
+              parameters:
+                - name: Accept
+                  in: header
+                  schema:
+                    type: string
+                - name: content-type
+                  in: header
+                  schema:
+                    type: string
+                - name: AUTHORIZATION
+                  in: header
+                  required: true
+                  schema:
+                    type: string
+                - name: X-Request-Id
+                  in: header
+                  schema:
+                    type: string
+              responses:
+                '200':
+                  description: Success
+    "})
+    .unwrap();
+
+    let arena = Arena::new();
+    let ir = Spec::from_doc(&arena, &doc).unwrap();
+
+    // The reserved names match in any case; other headers are kept.
+    assert_matches!(
+        &*ir.operations,
+        [SpecOperation {
+            params: [SpecParameter::Header(SpecParameterInfo {
+                name: "X-Request-Id",
+                ..
+            })],
+            ..
+        }],
+    );
+}
+
+#[test]
+fn test_ignores_header_parameters_set_by_transport_and_proxies() {
+    let doc = Document::from_yaml(indoc::indoc! {"
+        openapi: 3.0.0
+        info:
+          title: Test API
+          version: 1.0
+        paths:
+          /uploads:
+            parameters:
+              - name: X-Forwarded-Host
+                in: header
+                schema:
+                  type: string
+            put:
+              operationId: putUpload
+              parameters:
+                - name: content-length
+                  in: header
+                  schema:
+                    type: string
+                - name: Transfer-Encoding
+                  in: header
+                  schema:
+                    type: string
+                - name: Host
+                  in: header
+                  schema:
+                    type: string
+                - name: Connection
+                  in: header
+                  schema:
+                    type: string
+                - name: Forwarded
+                  in: header
+                  schema:
+                    type: string
+                - name: Via
+                  in: header
+                  schema:
+                    type: string
+                - name: x-forwarded-for
+                  in: header
+                  schema:
+                    type: string
+                - name: X-Forwarded
+                  in: header
+                  schema:
+                    type: string
+              responses:
+                '200':
+                  description: Success
+    "})
+    .unwrap();
+
+    let arena = Arena::new();
+    let ir = Spec::from_doc(&arena, &doc).unwrap();
+
+    // `X-Forwarded` lacks the `X-Forwarded-` prefix, so it's kept.
+    assert_matches!(
+        &*ir.operations,
+        [SpecOperation {
+            params: [SpecParameter::Header(SpecParameterInfo {
+                name: "X-Forwarded",
+                ..
+            })],
+            ..
+        }],
+    );
+}
+
 // MARK: Path item parameters
 
 #[test]

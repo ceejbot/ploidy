@@ -144,14 +144,43 @@ impl<'a> Spec<'a> {
                     };
 
                     // Append remaining parameters in declaration order.
-                    sources.extend(declared.into_iter().filter_map(|((_, location), param)| {
-                        match location {
-                            // Drop declared path parameters that are
-                            // absent from the template.
-                            ParameterLocation::Path => None,
-                            _ => Some(Source::Declared(param)),
-                        }
-                    }));
+                    sources.extend(
+                        declared.into_iter().filter_map(
+                            |((name, location), param)| match location {
+                                // Drop declared path parameters that are
+                                // absent from the template.
+                                ParameterLocation::Path => None,
+                                // Per OpenAPI, `Accept`, `Content-Type`, and
+                                // `Authorization` header parameter definitions
+                                // SHALL be ignored. The HTTP stack derives the
+                                // framing and connection headers from the
+                                // request it sends, and intermediaries add the
+                                // forwarding headers. Neither belongs in an
+                                // operation's signature.
+                                ParameterLocation::Header
+                                    if [
+                                        "accept",
+                                        "authorization",
+                                        "content-type",
+                                        "connection",
+                                        "content-length",
+                                        "host",
+                                        "transfer-encoding",
+                                        "forwarded",
+                                        "via",
+                                    ]
+                                    .iter()
+                                    .any(|ignored| name.eq_ignore_ascii_case(ignored))
+                                        || name.get(..12).is_some_and(|prefix| {
+                                            prefix.eq_ignore_ascii_case("x-forwarded-")
+                                        }) =>
+                                {
+                                    None
+                                }
+                                _ => Some(Source::Declared(param)),
+                            },
+                        ),
+                    );
 
                     // Lower all sources to spec parameters.
                     let params = sources.into_iter().filter_map(|source| match source {
