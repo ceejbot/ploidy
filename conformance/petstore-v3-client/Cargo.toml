@@ -9,7 +9,7 @@ edition = "2024"
 # unreleased runtime changes). Ploidy's manifest merger preserves `path` across
 # regeneration, so `just conformance` keeps it. The `package` key is the name
 # this fork publishes the runtime under; codegen emits it.
-ploidy-util = { version = "0.17.0", path = "../../ploidy-util" , package = "ceej-ploidy-util" }
+ploidy-util = { version = "0.18.0", path = "../../ploidy-util" , package = "ceej-ploidy-util" }
 
 [dev-dependencies]
 # Drives the client in `tests/redirect.rs`, which checks the redirect policy
