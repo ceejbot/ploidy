@@ -124,6 +124,27 @@ The `rfc3339` format stores a [`jiff::Timestamp`](https://docs.rs/jiff/latest/ji
 
 The Unix formats store the number from the wire instead, so every value round-trips unchanged, sentinels included. Convert one to a `jiff::Timestamp` with `Timestamp::try_from()`, which fails for a value outside that range.
 
+#### Unix timestamps in numeric fields
+
+A spec can mark an `integer` or `number` schema as a Unix timestamp with the `x-epoch-unit` extension, which names the scale of the number. It takes precedence over `format`, and doesn't depend on `date-time-format`:
+
+```yaml
+expiresAt:
+  type: integer
+  format: int64
+  x-epoch-unit: milliseconds
+```
+
+| Schema | Generated type |
+|--------|----------------|
+| `integer` with `x-epoch-unit: seconds` | [`UnixSeconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixSeconds.html) |
+| `integer` with `x-epoch-unit: milliseconds` | [`UnixMilliseconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixMilliseconds.html) |
+| `integer` with `x-epoch-unit: microseconds` | [`UnixMicroseconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixMicroseconds.html) |
+| `integer` with `x-epoch-unit: nanoseconds` | [`UnixNanoseconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixNanoseconds.html) |
+| `number` with `x-epoch-unit: seconds` | [`UnixFractionalSeconds`](https://docs.rs/ceej-ploidy-util/latest/ploidy_util/date_time/struct.UnixFractionalSeconds.html) |
+
+A `number` in any other unit, and any unit that isn't listed, keeps its plain numeric type.
+
 ### Minimum Rust version for generated code
 
 The MSRV for the generated crate is **Rust 1.89.0**, the same as [`ploidy-util`](https://docs.rs/ceej-ploidy-util).
@@ -547,6 +568,7 @@ Ploidy is opinionated by design. We'd rather get the defaults right than expose 
 | `type: [...]` | Supported | Type-only unions become untagged enums |
 | `type: string`, `integer`, `number`, `boolean` | Supported | - |
 | `format: date-time`, `unix-time`, `date`, `uri`, `uuid`, `byte`, `binary`, `int*`, `uint*`, `float`, `double` | Supported | - |
+| `x-epoch-unit` | Supported | [Unix timestamp types](#unix-timestamps-in-numeric-fields) for `integer` and `number` schemas |
 | `type: array`, `items` | Supported | `Vec<T>` |
 | `type: object`, `properties`, `required` | Supported | Structs with `T` or `AbsentOr<T>` fields |
 | `additionalProperties` | Supported | `BTreeMap<String, T>` when standalone; a flattened map field when mixed with named `properties` |

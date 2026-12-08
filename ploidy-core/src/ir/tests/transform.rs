@@ -412,6 +412,129 @@ fn test_primitive_number_formats() {
     );
 }
 
+#[test]
+fn test_primitive_epoch_unit_extension() {
+    let doc = Document::from_yaml(indoc::indoc! {"
+        openapi: 3.0.0
+        info:
+          title: Test
+          version: 1.0.0
+    "})
+    .unwrap();
+    let arena = Arena::new();
+
+    // `integer` in seconds; the extension overrides `int64`.
+    let schema: Schema = serde_saphyr::from_str(indoc::indoc! {"
+        type: integer
+        format: int64
+        x-epoch-unit: seconds
+    "})
+    .unwrap();
+    let result = transform(&arena, &doc, "Seconds", &schema);
+    assert_matches!(
+        result,
+        SpecType::Schema(SpecSchemaType::Primitive(_, PrimitiveType::UnixTime)),
+    );
+
+    // `integer` in milliseconds.
+    let schema: Schema = serde_saphyr::from_str(indoc::indoc! {"
+        type: integer
+        format: int64
+        x-epoch-unit: milliseconds
+    "})
+    .unwrap();
+    let result = transform(&arena, &doc, "Milliseconds", &schema);
+    assert_matches!(
+        result,
+        SpecType::Schema(SpecSchemaType::Primitive(
+            _,
+            PrimitiveType::UnixMilliseconds
+        )),
+    );
+
+    // `integer` in microseconds.
+    let schema: Schema = serde_saphyr::from_str(indoc::indoc! {"
+        type: integer
+        x-epoch-unit: microseconds
+    "})
+    .unwrap();
+    let result = transform(&arena, &doc, "Microseconds", &schema);
+    assert_matches!(
+        result,
+        SpecType::Schema(SpecSchemaType::Primitive(
+            _,
+            PrimitiveType::UnixMicroseconds
+        )),
+    );
+
+    // `integer` in nanoseconds.
+    let schema: Schema = serde_saphyr::from_str(indoc::indoc! {"
+        type: integer
+        x-epoch-unit: nanoseconds
+    "})
+    .unwrap();
+    let result = transform(&arena, &doc, "Nanoseconds", &schema);
+    assert_matches!(
+        result,
+        SpecType::Schema(SpecSchemaType::Primitive(_, PrimitiveType::UnixNanoseconds)),
+    );
+
+    // `number` in seconds carries a fraction.
+    let schema: Schema = serde_saphyr::from_str(indoc::indoc! {"
+        type: number
+        format: double
+        x-epoch-unit: seconds
+    "})
+    .unwrap();
+    let result = transform(&arena, &doc, "FractionalSeconds", &schema);
+    assert_matches!(
+        result,
+        SpecType::Schema(SpecSchemaType::Primitive(
+            _,
+            PrimitiveType::UnixFractionalSeconds
+        )),
+    );
+
+    // `number` in any other unit stays a plain number.
+    let schema: Schema = serde_saphyr::from_str(indoc::indoc! {"
+        type: number
+        format: double
+        x-epoch-unit: milliseconds
+    "})
+    .unwrap();
+    let result = transform(&arena, &doc, "FractionalMilliseconds", &schema);
+    assert_matches!(
+        result,
+        SpecType::Schema(SpecSchemaType::Primitive(_, PrimitiveType::F64)),
+    );
+
+    // An unknown unit is ignored.
+    let schema: Schema = serde_saphyr::from_str(indoc::indoc! {"
+        type: integer
+        format: int64
+        x-epoch-unit: fortnights
+    "})
+    .unwrap();
+    let result = transform(&arena, &doc, "Fortnights", &schema);
+    assert_matches!(
+        result,
+        SpecType::Schema(SpecSchemaType::Primitive(_, PrimitiveType::I64)),
+    );
+
+    // The extension doesn't apply to a `string`.
+    let schema: Schema = serde_saphyr::from_str(indoc::indoc! {"
+        type: string
+        format: date-time
+        x-epoch-unit: seconds
+    "})
+    .unwrap();
+    let result = transform(&arena, &doc, "Stamp", &schema);
+    assert_matches!(
+        result,
+        SpecType::Schema(SpecSchemaType::Primitive(_, PrimitiveType::DateTime)),
+    );
+}
+
 // MARK: Arrays
 
 #[test]

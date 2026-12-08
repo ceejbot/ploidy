@@ -148,7 +148,13 @@ pub enum PrimitiveType {
     F64,
     Bool,
     DateTime,
+    /// A Unix timestamp in whole seconds.
     UnixTime,
+    /// A Unix timestamp in seconds, with a fractional part.
+    UnixFractionalSeconds,
+    UnixMilliseconds,
+    UnixMicroseconds,
+    UnixNanoseconds,
     Date,
     Url,
     Uuid,

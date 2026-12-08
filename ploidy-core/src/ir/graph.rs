@@ -1380,8 +1380,8 @@ impl<'graph, 'a> MetadataBuilder<'graph, 'a> {
         for node in self.graph.node_indices() {
             use {GraphType::*, PrimitiveType::*};
             match &self.graph[node] {
-                Schema(GraphSchemaType::Primitive(_, F32 | F64))
-                | Inline(GraphInlineType::Primitive(_, F32 | F64)) => {
+                Schema(GraphSchemaType::Primitive(_, F32 | F64 | UnixFractionalSeconds))
+                | Inline(GraphInlineType::Primitive(_, F32 | F64 | UnixFractionalSeconds)) => {
                     unhashable.insert(node.index());
                 }
                 Schema(

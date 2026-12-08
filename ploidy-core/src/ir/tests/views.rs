@@ -4150,6 +4150,48 @@ fn test_struct_not_hashable_when_own_field_is_float() {
 }
 
 #[test]
+fn test_struct_hashable_only_when_epoch_field_is_whole() {
+    // Fractional seconds are backed by a float; the whole units aren't.
+    let doc = Document::from_yaml(indoc::indoc! {"
+        openapi: 3.0.0
+        info:
+          title: Test API
+          version: 1.0.0
+        paths: {}
+        components:
+          schemas:
+            Whole:
+              type: object
+              properties:
+                at:
+                  type: integer
+                  format: int64
+                  x-epoch-unit: milliseconds
+              required:
+                - at
+            Fractional:
+              type: object
+              properties:
+                at:
+                  type: number
+                  format: double
+                  x-epoch-unit: seconds
+              required:
+                - at
+    "})
+    .unwrap();
+
+    let arena = Arena::new();
+    let spec = Spec::from_doc(&arena, &doc).unwrap();
+    let graph = RawGraph::new(&arena, &spec).cook();
+
+    let whole = graph.schema("Whole").unwrap();
+    assert!(whole.hashable());
+    let fractional = graph.schema("Fractional").unwrap();
+    assert!(!fractional.hashable());
+}
+
+#[test]
 fn test_struct_not_hashable_when_container_field_holds_float() {
     // `X { f: Array<f64> }` — the `Contains` edge path to `f64`.
     let doc = Document::from_yaml(indoc::indoc! {"

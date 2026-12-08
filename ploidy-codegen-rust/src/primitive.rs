@@ -52,6 +52,18 @@ impl<'a> ToTokens for CodegenPrimitive<'a> {
                 }
             }
             PrimitiveType::UnixTime => quote! { ::ploidy_util::date_time::UnixSeconds },
+            PrimitiveType::UnixFractionalSeconds => {
+                quote! { ::ploidy_util::date_time::UnixFractionalSeconds }
+            }
+            PrimitiveType::UnixMilliseconds => {
+                quote! { ::ploidy_util::date_time::UnixMilliseconds }
+            }
+            PrimitiveType::UnixMicroseconds => {
+                quote! { ::ploidy_util::date_time::UnixMicroseconds }
+            }
+            PrimitiveType::UnixNanoseconds => {
+                quote! { ::ploidy_util::date_time::UnixNanoseconds }
+            }
             PrimitiveType::Date => quote! { ::ploidy_util::jiff::civil::Date },
             PrimitiveType::Url => quote! { ::ploidy_util::url::Url },
             PrimitiveType::Uuid => quote! { ::ploidy_util::uuid::Uuid },
@@ -628,6 +640,171 @@ mod tests {
         let primitives = graph.primitives().collect_vec();
         let [ty] = &*primitives else {
             panic!("expected datetime; got `{primitives:?}`");
+        };
+        let p = CodegenPrimitive::new(&graph, ty);
+        let actual: syn::Type = parse_quote!(#p);
+        let expected: syn::Type = parse_quote!(::ploidy_util::date_time::UnixNanoseconds);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_codegen_primitive_epoch_unit_seconds() {
+        let doc = Document::from_yaml(indoc::indoc! {"
+            openapi: 3.0.0
+            info:
+              title: Test
+              version: 1.0.0
+            paths: {}
+            components:
+              schemas:
+                Test:
+                  type: object
+                  required: [value]
+                  properties:
+                    value:
+                      type: integer
+                      format: int64
+                      x-epoch-unit: seconds
+        "})
+        .unwrap();
+        let arena = Arena::new();
+        let spec = Spec::from_doc(&arena, &doc).unwrap();
+        let graph = CodegenGraph::new(RawGraph::new(&arena, &spec).cook());
+        let primitives = graph.primitives().collect_vec();
+        let [ty] = &*primitives else {
+            panic!("expected Unix seconds; got `{primitives:?}`");
+        };
+        let p = CodegenPrimitive::new(&graph, ty);
+        let actual: syn::Type = parse_quote!(#p);
+        let expected: syn::Type = parse_quote!(::ploidy_util::date_time::UnixSeconds);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_codegen_primitive_epoch_unit_fractional_seconds() {
+        let doc = Document::from_yaml(indoc::indoc! {"
+            openapi: 3.0.0
+            info:
+              title: Test
+              version: 1.0.0
+            paths: {}
+            components:
+              schemas:
+                Test:
+                  type: object
+                  required: [value]
+                  properties:
+                    value:
+                      type: number
+                      format: double
+                      x-epoch-unit: seconds
+        "})
+        .unwrap();
+        let arena = Arena::new();
+        let spec = Spec::from_doc(&arena, &doc).unwrap();
+        let graph = CodegenGraph::new(RawGraph::new(&arena, &spec).cook());
+        let primitives = graph.primitives().collect_vec();
+        let [ty] = &*primitives else {
+            panic!("expected fractional Unix seconds; got `{primitives:?}`");
+        };
+        let p = CodegenPrimitive::new(&graph, ty);
+        let actual: syn::Type = parse_quote!(#p);
+        let expected: syn::Type = parse_quote!(::ploidy_util::date_time::UnixFractionalSeconds);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_codegen_primitive_epoch_unit_milliseconds() {
+        let doc = Document::from_yaml(indoc::indoc! {"
+            openapi: 3.0.0
+            info:
+              title: Test
+              version: 1.0.0
+            paths: {}
+            components:
+              schemas:
+                Test:
+                  type: object
+                  required: [value]
+                  properties:
+                    value:
+                      type: integer
+                      format: int64
+                      x-epoch-unit: milliseconds
+        "})
+        .unwrap();
+        let arena = Arena::new();
+        let spec = Spec::from_doc(&arena, &doc).unwrap();
+        let graph = CodegenGraph::new(RawGraph::new(&arena, &spec).cook());
+        let primitives = graph.primitives().collect_vec();
+        let [ty] = &*primitives else {
+            panic!("expected Unix milliseconds; got `{primitives:?}`");
+        };
+        let p = CodegenPrimitive::new(&graph, ty);
+        let actual: syn::Type = parse_quote!(#p);
+        let expected: syn::Type = parse_quote!(::ploidy_util::date_time::UnixMilliseconds);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_codegen_primitive_epoch_unit_microseconds() {
+        let doc = Document::from_yaml(indoc::indoc! {"
+            openapi: 3.0.0
+            info:
+              title: Test
+              version: 1.0.0
+            paths: {}
+            components:
+              schemas:
+                Test:
+                  type: object
+                  required: [value]
+                  properties:
+                    value:
+                      type: integer
+                      format: int64
+                      x-epoch-unit: microseconds
+        "})
+        .unwrap();
+        let arena = Arena::new();
+        let spec = Spec::from_doc(&arena, &doc).unwrap();
+        let graph = CodegenGraph::new(RawGraph::new(&arena, &spec).cook());
+        let primitives = graph.primitives().collect_vec();
+        let [ty] = &*primitives else {
+            panic!("expected Unix microseconds; got `{primitives:?}`");
+        };
+        let p = CodegenPrimitive::new(&graph, ty);
+        let actual: syn::Type = parse_quote!(#p);
+        let expected: syn::Type = parse_quote!(::ploidy_util::date_time::UnixMicroseconds);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_codegen_primitive_epoch_unit_nanoseconds() {
+        let doc = Document::from_yaml(indoc::indoc! {"
+            openapi: 3.0.0
+            info:
+              title: Test
+              version: 1.0.0
+            paths: {}
+            components:
+              schemas:
+                Test:
+                  type: object
+                  required: [value]
+                  properties:
+                    value:
+                      type: integer
+                      format: int64
+                      x-epoch-unit: nanoseconds
+        "})
+        .unwrap();
+        let arena = Arena::new();
+        let spec = Spec::from_doc(&arena, &doc).unwrap();
+        let graph = CodegenGraph::new(RawGraph::new(&arena, &spec).cook());
+        let primitives = graph.primitives().collect_vec();
+        let [ty] = &*primitives else {
+            panic!("expected Unix nanoseconds; got `{primitives:?}`");
         };
         let p = CodegenPrimitive::new(&graph, ty);
         let actual: syn::Type = parse_quote!(#p);

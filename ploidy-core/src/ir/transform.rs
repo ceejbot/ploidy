@@ -351,6 +351,11 @@ impl<'context, 'a> IrTransformer<'context, 'a> {
             nullable: false,
         };
 
+        // An `x-epoch-unit` extension marks a number as a Unix timestamp
+        // and names its scale. It takes precedence over `format`, which
+        // only says how wide the number is.
+        let epoch_unit: Option<&str> = self.schema.extension("x-epoch-unit");
+
         for ty in &self.schema.ty {
             let variant = match (ty, self.schema.format) {
                 (Ty::String, Some(Format::DateTime)) => {
@@ -365,6 +370,18 @@ impl<'context, 'a> IrTransformer<'context, 'a> {
                 }
                 (Ty::String, _) => OtherVariant::Primitive(PrimitiveType::String),
 
+                (Ty::Integer, _) if epoch_unit == Some("seconds") => {
+                    OtherVariant::Primitive(PrimitiveType::UnixTime)
+                }
+                (Ty::Integer, _) if epoch_unit == Some("milliseconds") => {
+                    OtherVariant::Primitive(PrimitiveType::UnixMilliseconds)
+                }
+                (Ty::Integer, _) if epoch_unit == Some("microseconds") => {
+                    OtherVariant::Primitive(PrimitiveType::UnixMicroseconds)
+                }
+                (Ty::Integer, _) if epoch_unit == Some("nanoseconds") => {
+                    OtherVariant::Primitive(PrimitiveType::UnixNanoseconds)
+                }
                 (Ty::Integer, Some(Format::Int8)) => OtherVariant::Primitive(PrimitiveType::I8),
                 (Ty::Integer, Some(Format::UInt8)) => OtherVariant::Primitive(PrimitiveType::U8),
                 (Ty::Integer, Some(Format::Int16)) => OtherVariant::Primitive(PrimitiveType::I16),
@@ -378,6 +395,11 @@ impl<'context, 'a> IrTransformer<'context, 'a> {
                 }
                 (Ty::Integer, _) => OtherVariant::Primitive(PrimitiveType::I32),
 
+                // Seconds are the only scale with a fractional type; a
+                // `number` in any other unit stays a plain number.
+                (Ty::Number, _) if epoch_unit == Some("seconds") => {
+                    OtherVariant::Primitive(PrimitiveType::UnixFractionalSeconds)
+                }
                 (Ty::Number, Some(Format::Float)) => OtherVariant::Primitive(PrimitiveType::F32),
                 (Ty::Number, Some(Format::Double)) => OtherVariant::Primitive(PrimitiveType::F64),
                 (Ty::Number, Some(Format::UnixTime)) => {
