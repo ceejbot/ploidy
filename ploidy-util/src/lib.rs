@@ -10,7 +10,8 @@ pub mod url;
 pub use absent::{AbsentError, AbsentOr, AbsentOrExt, FieldAbsentError};
 pub use binary::{Base64, Base64Error};
 pub use date_time::{
-    TryFromTimestampError, UnixMicroseconds, UnixMilliseconds, UnixNanoseconds, UnixSeconds,
+    TryFromTimestampError, UnixFractionalSeconds, UnixMicroseconds, UnixMilliseconds,
+    UnixNanoseconds, UnixSeconds,
 };
 pub use pointer::{JsonPointeeExt, JsonPointerError};
 pub use query::{QueryParamError, QuerySerializer, QueryStyle};
