@@ -7,16 +7,9 @@ pub struct Client {
 }
 impl Client {
     /// Creates a new client.
-    ///
-    /// The client never follows redirects, so operations can
-    /// surface documented 3xx responses. Use
-    /// [`Self::with_reqwest_client`] to supply a client with a
-    /// different redirect policy.
     pub fn new(base_url: impl AsRef<str>) -> Result<Self, crate::error::Error> {
         Ok(Self::with_reqwest_client(
-            ::ploidy_util::reqwest::Client::builder()
-                .redirect(::ploidy_util::reqwest::redirect::Policy::none())
-                .build()?,
+            ::ploidy_util::reqwest::Client::new(),
             base_url.as_ref().parse()?,
         ))
     }
