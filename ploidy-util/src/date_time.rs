@@ -5,6 +5,8 @@
 //! like the last day of year 9999 that some APIs use to mean "never".
 //! Converting to a [`Timestamp`] is a separate, fallible step.
 
+use std::borrow::Cow;
+
 use jiff::Timestamp;
 use ploidy_pointer::{JsonPointee, JsonPointeeError, JsonPointer, JsonPointerTypeError};
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
@@ -66,7 +68,7 @@ impl<'de> Deserialize<'de> for UnixFractionalSeconds {
             FractionalTimestamp::F64(n) => n,
             FractionalTimestamp::Str(s) => s
                 .parse()
-                .map_err(|_| D::Error::custom(TryFromTimestampError::Str(s.to_owned())))?,
+                .map_err(|_| D::Error::custom(TryFromTimestampError::Str(s.into_owned())))?,
         };
         // A JSON number is always finite, but a string can spell `NaN`.
         if !secs.is_finite() {
@@ -294,7 +296,10 @@ impl<'de> Deserialize<'de> for UnixSeconds {
 enum NumericTimestamp<'a> {
     I64(i64),
     U64(u64),
-    Str(&'a str),
+    // A `&str` deserializes only from input that can lend it, which
+    // rules out a `serde_json::Value` or a reader.
+    #[serde(borrow)]
+    Str(Cow<'a, str>),
 }
 
 impl TryFrom<NumericTimestamp<'_>> for i64 {
@@ -308,7 +313,7 @@ impl TryFrom<NumericTimestamp<'_>> for i64 {
             }
             NumericTimestamp::Str(s) => s
                 .parse()
-                .map_err(|_| TryFromTimestampError::Str(s.to_owned()))?,
+                .map_err(|_| TryFromTimestampError::Str(s.into_owned()))?,
         })
     }
 }
@@ -317,15 +322,22 @@ impl TryFrom<NumericTimestamp<'_>> for i64 {
 #[serde(untagged)]
 enum FractionalTimestamp<'a> {
     F64(f64),
-    Str(&'a str),
+    #[serde(borrow)]
+    Str(Cow<'a, str>),
 }
 
+/// The reason a Unix timestamp couldn't be read from the wire, or
+/// converted to or from a [`Timestamp`].
 #[derive(Debug, thiserror::Error)]
 pub enum TryFromTimestampError {
+    /// A whole number outside the range of the type it converts to.
     #[error("timestamp `{0}` out of range")]
     Range(i128),
+    /// A number of seconds that isn't finite, or that falls outside
+    /// the range of a [`Timestamp`].
     #[error("timestamp `{0}` out of range")]
     FractionalRange(f64),
+    /// A string that doesn't spell a number.
     #[error("can't convert `{0}` to timestamp")]
     Str(String),
 }
@@ -423,6 +435,23 @@ mod tests {
     }
 
     #[test]
+    fn test_unix_timestamps_read_strings_from_owned_input() {
+        // A `serde_json::Value` can't lend its strings to a deserializer.
+        let value = serde_json::json!("1609459200");
+        let result: UnixSeconds = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(i64::from(result), 1609459200);
+        let result: UnixMilliseconds = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(i64::from(result), 1609459200);
+        let result: UnixMicroseconds = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(i64::from(result), 1609459200);
+        let result: UnixNanoseconds = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(i64::from(result), 1609459200);
+        let result: UnixFractionalSeconds =
+            serde_json::from_value(serde_json::json!("1609459200.5")).unwrap();
+        assert_eq!(f64::from(result), 1609459200.5);
+    }
+
+    #[test]
     fn test_unix_timestamps_reject_invalid_input() {
         for json in [r#""not-a-number""#, "18446744073709551615", "1.5"] {
             assert!(serde_json::from_str::<UnixSeconds>(json).is_err());
@@ -451,10 +480,13 @@ mod tests {
             Timestamp::try_from(UnixMicroseconds::from(1609459200123456)).unwrap(),
             Timestamp::from_microsecond(1609459200123456).unwrap(),
         );
-        assert_eq!(
-            Timestamp::from(UnixNanoseconds::from(1609459200123456789)),
-            Timestamp::from_nanosecond(1609459200123456789).unwrap(),
-        );
+        // Every `i64` nanosecond count converts, the extremes included.
+        for value in [i64::MIN, 1609459200123456789, i64::MAX] {
+            assert_eq!(
+                Timestamp::from(UnixNanoseconds::from(value)),
+                Timestamp::from_nanosecond(value.into()).unwrap(),
+            );
+        }
     }
 
     #[test]

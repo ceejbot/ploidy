@@ -152,8 +152,11 @@ pub enum PrimitiveType {
     UnixTime,
     /// A Unix timestamp in seconds, with a fractional part.
     UnixFractionalSeconds,
+    /// A Unix timestamp in milliseconds.
     UnixMilliseconds,
+    /// A Unix timestamp in microseconds.
     UnixMicroseconds,
+    /// A Unix timestamp in nanoseconds.
     UnixNanoseconds,
     Date,
     Url,
